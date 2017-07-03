@@ -11,7 +11,7 @@ Primero instalamos nmap
 
 Después comprobamos con ifconfig que IP tenemos y que máscara de red
 
-sudo ifconfig
+`sudo ifconfig`
 
 Mi IP es 192.168.1.132 y la máscara de red es 255.255.255.0 (24 bits). Luego uso este comando para ver los dispositivos en mi red
 
