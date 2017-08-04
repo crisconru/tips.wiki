@@ -6,6 +6,7 @@ find ~/ -type f -name "config.ini"
 ```
 
 La versión Python de esto se explica aquí -> [Python version](https://stackoverflow.com/questions/1724693/find-a-file-in-python)  
+Aquí por ejemplo buscamos todos los ficheros **.txt** en el directorio **home**
 ``` python
 import os, fnmatch
 def find(pattern, path):
@@ -16,5 +17,5 @@ def find(pattern, path):
                 result.append(os.path.join(root, name))
     return result
 
-find('*.txt', '/path/to/dir')
+find('*.txt', '/home')
 ```
