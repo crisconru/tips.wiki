@@ -9,6 +9,7 @@ La versión Python de esto se explica aquí -> [Python version](https://stackove
 Aquí por ejemplo buscamos todos los ficheros **.txt** en el directorio **home**
 ``` python
 import os, fnmatch
+
 def find(pattern, path):
     result = []
     for root, dirs, files in os.walk(path):
