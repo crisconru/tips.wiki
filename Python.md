@@ -1,0 +1,1 @@
+Apuntes / notas o tips para Python
