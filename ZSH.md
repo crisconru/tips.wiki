@@ -50,8 +50,8 @@ sudo rm -R fonts
 ```
 2. Una vez sabemos que el tema va a funcionar, lo elegimos en el archivo **~/.zshrc**  
 `ZSH_THEME="agnoster"`  
-3. Falta un último paso que es opcional. A mi me ocurre que el **agnoster** no viene preparado para introducir comandos en una linea nueva (cosa que si hace el **bira** por ejemplo). Si tu **agnoster** ya trae esta funcionalidad o no la quieres poner, salta al paso **4**. Si no, tienes que editar el fichero **~/.oh-my-zsh/themes/agnoster**.  
-`gedit ~/.oh-my-zsh/themes/agnoster`  
+3. Faltan dos pasos que son opcionales. A mi me ocurre que el **agnoster** no viene preparado para introducir comandos en una linea nueva (cosa que si hace el **bira** por ejemplo). Si tu **agnoster** ya trae esta funcionalidad o no la quieres poner, salta al paso **4**. Si no, tienes que editar el fichero **~/.oh-my-zsh/themes/agnoster**.  
+`gedit ~/.oh-my-zsh/themes/agnoster.zsh-theme`  
 El fichero debe de quedar como [aquí](https://gist.github.com/nweddle/e456229c0a773c32d37b). Si no quieres copiar sin saber que has hecho, sigue leyendo.  
 En la última función, **build_prompt** tendremos algo así  
 ``` bash
@@ -98,6 +98,11 @@ prompt_newline() {
   CURRENT_BG=''
 }
 ```
-Y guarda los cambios.  
-4. Por último, recarga la shell  
+4. En este punto vamos a añadirle la fecha y hora (un **timestamp**). Para ello, en el fichero del punto anterior **~/.oh-my-zsh/themes/agnoster.zsh-theme** y en el último comando, que es algo asi como  
+`PROMPT='%{%f%b%k%}$(build_prompt) '`  
+Hay que añadirle delante esto  
+`%D{%f/%m/%y}|%D{%L:%M:%S}`  
+La referencia sobre esta utilidad la saqué de [aquí](https://superuser.com/a/1207412). Al final el último comando acaba quedando así  
+`PROMPT='%D{%f/%m/%y}|%D{%L:%M:%S}%{%f%b%k%}$(build_prompt) '` 
+5. Por último, recarga la shell  
 `source ~/.zshrc`  
