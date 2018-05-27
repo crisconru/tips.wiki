@@ -5,7 +5,7 @@ Lo típico para iniciar sesión en SSH es usar las credenciales del usuario y co
 `ssh <usuario>@<ip>`  
 O también se puede usar  
 `ssh -l <usuarios> <ip>`  
-La primera vez nos pedirá aceptar la conexión.
+Luego nos pedirá la contraseña, y la primera vez nos pedirá aceptar la conexión.
 ## COMANDOS REMOTOS SIN CONECTAR
 También se pueden ejecutar comandos o scripts sin "abrir" una sesión"  
 `ssh <user>@<ip> <comando>`  
@@ -21,29 +21,43 @@ Para poder acceder con este método, hay que "publicar" la clave pública en el 
 `ssh-copy-id -i <ruta al fichero de clave privada> <usuario>@<ip>`  
 Por ejemplo, si queremos copiar nuestra rsa clave que está en **~/.ssh/** en el equipo con usuario **pepe** con la ip **192.168.1.13** haremos  
 `ssh-copy-id -i ~/.ssh/id_rsa pepe@192.168.1.13`  
-## 3) ACCEDER
+## 3) ACCEDER SIN PASSPHRASE
 Ahora para acceder no nos pedirá contraseña. La ventaja de esto es que, aparte de más seguro, si se cambia el password del usuario, nosotros no necesitaremos saberlo.
 ## 4) ACCEDER CON PASSPHRASE
 Si añadimos una passphrase a nuestro par de claves, al acceder por ssh nos la pedirá. Las ventaja de esto es que si alguien nos roba la clave privada, no podrá usarla si no sabe la passphrase. Aunque para nosotros a efectos prácticos es parecido a acceder con usuario y clave. Para que sea más cómodo esto, usamos el programa **ssh-agent**, y así solo tendremos que poner el passphrase la primera vez y ya está.  
-Primero comprobamos que esté ejecutando con  
+1. Comprobamos que esté ejecutando ssh-agent con  
 `ps aux | grep ssh-agent`  
-Si no se está ejecutando lo activamos con  
-`ssh-agent /bin/bash`  
-Una vez se está ejecutando, para añadir la clave privada se hace  
+    1. Si no se está ejecutando lo activamos con  
+    `ssh-agent /bin/bash`  
+2. Una vez se está ejecutando, para añadir la clave privada se hace  
 `ssh-add <ruta fichero calve privada>`  
 Por ejemplo  
 `ssh-add ~/.ssh/id_rsa`  
-Podemos ver las claves cargadas con
-`ssh-add -L`  
-y sus huellas con  
-`ssh-add -l`  
-Para eliminar la clave se usa  
-`ssh-add -d id_rsa`  
-y para eliminar todas  
-`ssh-add -D`  
+3. Utilidades de **ssh-agent**:  
+    1. Podemos ver las claves cargadas con  
+    `ssh-add -L`  
+    y sus huellas con    
+    `ssh-add -l`  
+    2. Para eliminar la clave se usa  
+    `ssh-add -d id_rsa`    
+    y para eliminar todas  
+    `ssh-add -D`  
 ## NOTA: CREAR CLAVE PÚBLICA SI NO EXISTE
 Supongamos que por lo que sea solo tenemos una clave privada y queremos generar la pública, haríamos  
 `ssh-keygen -y -f <fichero clave privada> >> <fichero clave pública>`  
 Por ejemplo  
 `ssh-keygen -y -f id_rsa >> id_rsa.pub`  
 El proceso inverso, sacar la privada de la pública, eso no es posible.
+# ACCESO A GITHUB CON PAR CLAVES PÚBLICO/PRIVADA
+1. Generar par de claves con passphrase mediante  
+`ssh-keygen -t rsa -b 4096 -C "<github email>"`  
+2. Añadir la clave al ssh-agent  
+`ssh-add -K <ruta al fichero de clave privada>`  
+3. Añadir la clave pública en Github 
+ 
+    1. Copiar la clave pública en el clipboard con  
+    `pbcopy < <ruta al fichero de clave pública>`  
+    2. Pegar la clave pública en Github  
+    Ir a **Settings** -> **SSH and GPG Keys** -> **New SSH** or **Add SSH Key**  
+    Poner un título para que se entienda de que equipo es la clave y pegar la clave en el campo **Key**  
+    Por último, darle al botón **Add SSH key**, confirmar y listo.
