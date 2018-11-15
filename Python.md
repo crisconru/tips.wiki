@@ -39,3 +39,34 @@ Si queremos cerrar el virtualenv usamos `deactivate`.
 Para poder ver que entornos virtuales tenemos en el sistema ejecutamos `workon`. Y si queremos abrir uno en concreto, por ejemplo `web`, ejecutamos `workon web`. Si tenemos otro virtualenv que se llame `kivy` por ejemplo, podemos abrirlo desde el virtualenv `web` sin problemas. Al hacer `workon kivy` desde `web`, esto cerrará el virtualenv `web` y abrirá el de `kivy`.  
 
 Cuando queramos borrar un virtualenv usaremos el comando `rmvirtualenv`. Así para borrar el virtualenv `web` hacemos `rmvirtualenv web`.
+
+# Pyenv -> Distintas versiones de Python en tu sistema
+Esta información está sacada de [este gran artículo de david Naranjo](https://ubunlog.com/pyenv-instala-multiples-versiones-de-python-en-tu-sistema/). Los pasos son:  
+1. Instalar dependencias
+```bash
+sudo apt-get install -y make build-essential git libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev wget curl llvm libncurses5-dev libncursesw5-dev xz-utils tk-dev
+```
+2. Instalar pyenv en tu sistema y añadirlo a tu shell (**ZSH** en mi caso)
+```bash
+curl -L https://raw.githubusercontent.com/pyenv/pyenv-installer/master/bin/pyenv-installer | zsh
+```
+3. Modificar el fichero de configuración de la shell (**.zshrc** en mi caso)
+```bash
+export PATH="$HOME/.pyenv/bin:$PATH"
+eval "$(pyenv init -)"
+eval "$(pyenv virtualenv-init -)"
+```
+4. Recargar la shell y usarlo
+```bash
+source ~/.zshrc
+```
+Para usarlo es muy sencillo.  
+## Versiones instalables
+`pyenv install -l`
+## Versiones instaladas con Pyenv
+`pyenv versions`
+## Instalar una version de Python
+Para instalar l x.xx.x de Python, por ejemplo la 3.5.3, haríamos
+`pyenv install 3.5.3`
+## Definir versión global del sistema
+`pyenv global x.xx.x`
