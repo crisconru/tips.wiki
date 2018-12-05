@@ -1,4 +1,5 @@
 # Redes WiFi's
+
 Para ver las redes WiFi disponibles usamos el comando
 
 `sudo iw dev wlan0 scan | grep SSID`
@@ -16,3 +17,7 @@ Después comprobamos con ifconfig que IP tenemos y que máscara de red
 Mi IP es 192.168.1.132 y la máscara de red es 255.255.255.0 (24 bits). Luego uso este comando para ver los dispositivos en mi red
 
 `sudo nmap -sP 192.168.1.0/24`
+
+# Redireccionamiento del Tráfico -> IPTables
+
+
