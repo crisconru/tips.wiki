@@ -2,6 +2,9 @@
 
 Estos son algunos minitutoriales-recordatorios rápidos, para hacer algunas tareas (tematizadas) con distintas tecnologías.
 
+* DevOps
+  * Ansible
+  * [Docker](https://github.com/crisconru/tips/wiki/Docker)
 * Linux
   * [Fecha y Hora](https://github.com/crisconru/tips/wiki/Fecha-y-Hora)
   * [Ficheros](https://github.com/crisconru/tips/wiki/Ficheros)
