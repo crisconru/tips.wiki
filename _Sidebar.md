@@ -11,6 +11,7 @@
     * [SSH](https://github.com/crisconru/tips/wiki/SSH)
   * Terminal
     * [ZSH](https://github.com/crisconru/tips/wiki/ZSH)
+* [MicroPython](https://github.com/crisconru/tips/wiki/MicroPython)
 * Python
   * [Virtualenv + pyenv + PYTHONPATH](https://github.com/crisconru/tips/wiki/Python)
 * Web
