@@ -36,8 +36,9 @@ Para instalar micropython en nuestra placa hay que seguir los siguientes pasos:
    esptool.py --port <port> --baud <baudios> write_flash --flash_size=detect 0 <fichero-de-firmware>
    ```
 
-   Por ejemplo `esptool.py --port /dev/ttyUSB0 --baud 115200 write_flash --flash_size=detect 0 esp8266-20190125-v1.10.bin`  
-   En algunas placas es probable que dé error y haya que añadir la opción `-fm dio`  
+   Por ejemplo  
+   `esptool.py --port /dev/ttyUSB0 --baud 115200 write_flash --flash_size=detect 0 esp8266-20190125-v1.10.bin`  
+   En algunas placas es probable que dé error y haya que añadir la opción `-fm dio`, ejemplo  
    `esptool.py --port /dev/ttyUSB0 --baud 115200 write_flash --flash_size=detect -fm dio 0 esp8266-20190125-v1.10.bin`
 
 ## ESP32
@@ -71,9 +72,10 @@ Para instalar micropython en nuestra placa hay que seguir los siguientes pasos:
 5. **Flashear** la **placa** con el **firmware**
 
    ```bash
-   esptool.py --chip esp32 --port <port> --baud <baudios> write_flash -z <fichero-de-firmware>
+   esptool.py --chip esp32 --port <port> --baud <baudios> write_flash -z 0x1000 <fichero-de-firmware>
    ```
 
-   Por ejemplo `esptool.py --chip esp32 --port /dev/ttyUSB0 --baud 115200 write_flash -z 0x1000 esp32-20190125-v1.10.bin`  
-   En algunas placas es probable que dé error y haya que añadir la opción `-fm dio`  
+   Por ejemplo  
+   `esptool.py --chip esp32 --port /dev/ttyUSB0 --baud 115200 write_flash -z 0x1000 esp32-20190125-v1.10.bin`  
+   En algunas placas es probable que dé error y haya que añadir la opción `-fm dio`, ejemplo  
    `esptool.py --chip esp32 --port /dev/ttyUSB0 write_flash --baud 115200 -z 0x1000 -fm dio esp32-20190125-v1.10.bin`
