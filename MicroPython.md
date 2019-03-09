@@ -2,9 +2,7 @@
 
 La información oficial de Micropython está en su web -> [Documentación Oficial](http://docs.micropython.org/en/latest/index.html)  
 
-## ESP8266
-
-### Preparar placa ESP8266 con Micropython
+## Preparar placa ESP8266 con Micropython
 
 Enlaces de ayuda:
 
@@ -20,7 +18,11 @@ Para instalar micropython en nuestra placa hay que seguir los siguientes pasos:
    ```
 
    Con el comando `esptool.py --help` podemos ver todas las opciones.
+   **NOTA**: Si estas en **Windows** o **Mac**, tienes que **instalar** los **drivers** del chip **CH340** / **CH341** (son los que permiten la comunicación por el USB).
 
+   * Windows -> [aquí](http://www.wch.cn/download/CH341SER_EXE.html)
+   * Mac -> [aquí](http://www.mblock.cc/docs/run-makeblock-ch340-ch341-on-mac-os-sierra/)
+  
 2. **Descargar** el **firmware** (se recomienda el último estable) -> [aquí](http://micropython.org/download#esp8266).
 3. **Conectar** la **placa** por el **USB** y **descubrir** en que **puerto** está conectada.
 4. **Borrar** la **flash** de la placa con el comando
@@ -53,9 +55,7 @@ Para instalar micropython en nuestra placa hay que seguir los siguientes pasos:
    esptool.py --port /dev/ttyUSB0 --baud 115200 write_flash --flash_size=detect -fm dio 0 esp8266-20190125-v1.10.bin
    ```
 
-## ESP32
-
-### Preparar placa ESP32 con Micropython
+## Preparar placa ESP32 con Micropython
 
 Enlaces de ayuda:
 
@@ -103,3 +103,82 @@ Para instalar micropython en nuestra placa hay que seguir los siguientes pasos:
    ```bash
    esptool.py --chip esp32 --port /dev/ttyUSB0 write_flash --baud 115200 -z 0x1000 -fm dio esp32-20190125-v1.10.bin
    ```
+
+## Acceso a la placa + REPL
+
+A la placa se puede acceder por dos medios:
+
+* Serial
+* Web
+
+Una vez se accede a la placa, estamos en el [REPL](https://es.wikipedia.org/wiki/REPL) (Read-Eval-Print-Loop) de esta. A efectos prácticos es un interprete de Python y además cuenta con autocompletado. Para ver todas las opciones con las que cuenta escribimos
+
+```python
+help()
+```
+
+Veremos todos los comandos y una pequeña ayuda. Los comandos más importantes son:
+
+* `Barra espaciadora` -> Sirve para el autocompletado.
+* `Ctrl+C` -> Para cerrar algún script que hayamos abierto dentro de la placa.
+* `Ctrl+D` -> Para hacer un reset por software (soft reset).
+* `Ctrl+E` -> Modo pegar (de copia-pega).
+
+También podremos usar esta función para ver con que variables/constantes + funciones cuenta cada módulo. Por ejemplo importamos el módulo `esp` y vemos todo lo que tiene
+
+```python
+import esp
+
+help(esp)
+```
+
+### Comunicación con la placa por serial -> SerialREPL
+
+Para poder entrar dentro de la placa, estas normalmente traen una UART (interfaz serie, como un USB dentro) accesible por los pines TX y RX. Así que con el cable usb y un programa que permita conexión serial podemos acceder a la placa. Programas con serial hay muchos, tanto con interfaz gráfica (GUI) como por terminal:
+
+* Windows
+  * [MobaXterm](https://mobaxterm.mobatek.net/)
+  * [PuTTY](https://www.putty.org/)
+  * [CoolTerm](http://freeware.the-meiers.org/)
+* Mac
+  * [CoolTerm](http://freeware.the-meiers.org/)
+  * [Screen](https://ss64.com/osx/screen.html)
+* Linux
+  * [PuTTY](https://www.putty.org/)
+  * [GTKTerm](http://gtkterm.feige.net/)
+  * [GNU screen](https://www.gnu.org/software/screen/)
+  * [Picocom](https://github.com/npat-efault/picocom)
+  * [CoolTerm](http://freeware.the-meiers.org/)
+
+### Comunicación con la placa por WiFi -> WebREPL
+
+También se puede acceder al REPL de la placa a través de una utilidad web, WebREPL, pero para ello debemos seguir los siguientes pasos:
+
+1. Abrir la utilidad [WebREPL](http://micropython.org/webrepl/) en un navegador web.
+2. Acceder a la placa por serial.
+3. Configurar la WiFi en modo AP (Punto de Acceso). Se adjunta pequeño script de ayuda
+
+   ```python
+    import network
+    # Primero activamos el interfaz AP de la placa
+    my_wifi = 'nombre-para-la-wifi'
+    my_password = 'contraseña-para-la-wifi' # Debe tener al menos 8 caracteres
+    ap_lan = network.WLAN(network.AP_IF)
+    ap_lan.active(True) # Devuelte True si la interfaz AP está activa
+    ap_lan.config(essid=my_wifi, password=my_password)
+    # Despues activamos el webrepl
+    import webrepl_setup
+   ```
+
+4. Después debemos configurar el WebREPL con
+
+   ```python
+   import webrepl_setup
+   ```
+
+   Nos saldran las instrucciones para activar el WebREPL (activarlo), hay que ponerle una contraseña de entre 4-9 caracteres y por último reiniciarlo.
+
+5. Conectarse a la WiFi de la placa.
+6. Ir a la web de WebREPL que está abierta en el navegador y darle al botón ***Connect*** (pedirá el password puesto en el paso 4.).
+
+## Primeros pasos
