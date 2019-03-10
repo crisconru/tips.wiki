@@ -132,6 +132,12 @@ import esp
 help(esp)
 ```
 
+Para ver todos los módulos disponibles en la placa se hace
+
+```python
+help('modules')
+```
+
 ### Comunicación con la placa por serial -> SerialREPL
 
 Para poder entrar dentro de la placa, estas normalmente traen una UART (interfaz serie, como un USB dentro) accesible por los pines TX y RX. Así que con el cable usb y un programa que permita conexión serial podemos acceder a la placa. Programas con serial hay muchos, tanto con interfaz gráfica (GUI) como por terminal:
