@@ -188,3 +188,45 @@ También se puede acceder al REPL de la placa a través de una utilidad web, Web
 6. Ir a la web de WebREPL que está abierta en el navegador y darle al botón ***Connect*** (pedirá el password puesto en el paso 4.).
 
 ## Primeros pasos
+
+### Filesystem y sistema de ejecución
+
+Cuando la placa arranca, se ejecuta un fichero interno, `_boot.py`, que monta todo el sistema de ficheros (filesystem). Una vez el sistema está montado, se ejecutan dos ficheros secuencialmente (si existen):
+
+1. `boot.py` -> Equivale al `setup()` de Arduino.
+2. `main.py` -> Equivale al `loop()` de Arduino.
+
+### Configurar WiFi
+
+Las placas ESPx cuentan con dos interfaces de red:
+
+* Station Interface -> Es para conectarse a una red WiFi.
+* Access Point Interface -> Es para crear una red WiFi propia.
+
+Las dos interfaces pueden funcionar a la vez, es decir, que estar conectada la placa a una red WiFi y a la vez generar su propia red WiFi. Para poder configurarlos necesitamos trabajar con el módulo `network`.
+
+* Conectarse a una red WiFi:
+
+  ```python
+  import network
+
+  red = 'nombre-de-la-red-wifi'
+  contrasena = 'pass-de-la-wifi'
+
+  sta_if = network.WLAN(network.STA_IF)
+  sta_if.active(True)
+  sta_if.connect(red, contrasena)
+  ```
+
+* Crear una red WiFi:
+
+  ```python
+  import network
+
+  red = 'nombre-para-la-wifi'
+  contrasena = 'contrasena-para-la-wifi'
+
+  ap_if = network.WLAN(network.AP_IF)
+  ap_if.active(True)
+  ap_if.config(red, contrasena)
+  ```
