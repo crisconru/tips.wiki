@@ -162,4 +162,39 @@ Para acabar con la ejecución de un contenedor usamos el comando
 docker stop <id-o-nombre-del-contenedor>
 ```
 
-## docker commit -> Crear un contenedor modificado
+## docker commit -> Crear un contenedor a partir de un contenedor modificado
+
+Supongamos que hemos abierto un contenedor, hemos modificado cosas y lo tenemos listo para trabajar. Si queremos crear una imagen así para poder usarla, lo que haríamos sería
+
+```bash
+docker commit <id-o-name-del-contenedor-modificado> <nombre-imagen-nueva>
+```
+
+Podemos además ejecutar comandos previos al commit para crear la nueva imagen. Por ejemplo, supongamos una imagen de ubuntu que le hemos instalado el servidor Apache2 y hemos lanzado el servicio. Con
+
+```bash
+docker commit --change='CMD ["apache2ctl", "-D FOREGROUND"]' -c "EXPOSE 85" <id-o-name-del-contenedor> <nombre-de-la-nueva-imagen>
+```
+
+exponemos el puerto 85 del contenedor y tenemos el apache2 en primer plano.
+
+Más info -> `docker commit --help`
+
+## Dockerfile -> Crear imagen desde cero
+
+Para poder crear una imagen desde otra con todo lo que necesita, pero de manea más cómoda, lo que se usan son unos ficheros de texto llamados ***Dockerfile***. Este fichero tiene ciertas palabras clave:
+
+* FROM -> Imagen base en la que se va a basar la nueva.
+* MAINTAINER -> Creador de la imagen.
+* WORKDIR -> Directorio de trabajo de la imagen.
+* RUN -> Comandos a ejecutar ANTES de ser creada (por ejemplo, paquetes a instalarle a la imagen base).
+* ADD/COPY -> Agregar o copiar ficheros locales a la imagen.
+* EXPOSE -> Exponer por defecto un puerto del contenedor.
+* ENV -> Variable de entorno.
+* CMD -> Acción por defecto al crear el contenedor.
+
+La forma de crear un contenedor a partir de un Dockerfile (que además así es como se tiene que llamar el fichero) es con
+
+```bash
+docker build -t <nombre-contenedor>:<tag-del-contenedor-es-opcional> <path-absoluto-hasta-el-dockerfile>
+```
