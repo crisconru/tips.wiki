@@ -162,7 +162,39 @@ Para acabar con la ejecución de un contenedor usamos el comando
 docker stop <id-o-nombre-del-contenedor>
 ```
 
-## docker commit -> Crear un contenedor a partir de un contenedor modificado
+## docker rm / rmi -> Borrar contenedor / imagen
+
+Para borrar contenedor hacemos
+
+```bash
+docker rm <id-o-name-del-contenedor>
+```
+
+Para borrar imagen
+
+```bash
+docker rmi <imagen>
+```
+
+Más info -> `docker rm --help` | `docker rmi --help`
+
+## docker history -> Ver el historial de una imagen
+
+Para poder ver todos los pasos que ha llevado a cabo hacer una imagen se usa
+
+```bash
+docker history <id-o-name-de-la-imagen>
+```
+
+Se recomienda usar la opción `-H` para poder leerlo mejor
+
+```bash
+docker history -H <imagen>
+```
+
+Más info -> `docker history --help`
+
+## docker commit -> Crear una imagen a partir de un contenedor modificado
 
 Supongamos que hemos abierto un contenedor, hemos modificado cosas y lo tenemos listo para trabajar. Si queremos crear una imagen así para poder usarla, lo que haríamos sería
 
@@ -198,3 +230,5 @@ La forma de crear un contenedor a partir de un Dockerfile (que además así es c
 ```bash
 docker build -t <nombre-contenedor>:<tag-del-contenedor-es-opcional> <path-absoluto-hasta-el-dockerfile>
 ```
+
+## pene
