@@ -1,5 +1,13 @@
 # Docker
 
+Importante aclarar:
+
+* Docker Host o solo Host -> Es la máquina donde se van a ejecutar los contenedores.
+* Docker Container o solo Contenedor -> Lo que entendemos por contenedor.
+* Docker Image o solo Imagen -> Es el modelo sobre el que se basa el contenedor.
+  * Si un contenedor equivale a una VM (máquina virtual).
+  * Entonces una imagen equivale a la iso del SO que usamos para crear la VM.
+
 ## Instalación
 
 En este [enlace](https://get.docker.com/) está el script para instalar docker. En consola haríamos  
@@ -214,16 +222,145 @@ Más info -> `docker commit --help`
 
 ## Dockerfile -> Crear imagen desde cero
 
-Para poder crear una imagen desde otra con todo lo que necesita, pero de manea más cómoda, lo que se usan son unos ficheros de texto llamados ***Dockerfile***. Este fichero tiene ciertas palabras clave:
+Para poder crear una imagen desde otra con todo lo que necesita, pero de manera más cómoda, lo que se usan son unos ficheros de texto llamados ***Dockerfile***. Este fichero tiene ciertas palabras clave o directivas:
 
-* FROM -> Imagen base en la que se va a basar la nueva.
-* MAINTAINER -> Creador de la imagen.
-* WORKDIR -> Directorio de trabajo de la imagen.
-* RUN -> Comandos a ejecutar ANTES de ser creada (por ejemplo, paquetes a instalarle a la imagen base).
-* ADD/COPY -> Agregar o copiar ficheros locales a la imagen.
-* EXPOSE -> Exponer por defecto un puerto del contenedor.
-* ENV -> Variable de entorno.
-* CMD -> Acción por defecto al crear el contenedor.
+* **FROM** -> Imagen base en la que se va a basar la nueva.
+
+  ```bash
+  FROM <image> [AS <name>]
+  FROM <image>[:<tag>] [AS <name>]
+  FROM <image>[@<digest>] [AS <name>]
+  ```
+
+  * Es la **primera** **directiva** del **Dockerfile**.
+  * Puede haber varias **FROM**.
+  * Puede ir precedida de la directiva **ARG**
+
+    ```bash
+    ARG  CODE_VERSION=latest
+    FROM base:${CODE_VERSION}
+    CMD  /code/run-app
+
+    FROM extras:${CODE_VERSION}
+    CMD  /code/run-extras
+    ```
+
+* **LABEL** -> Es para añadir metadata a la imagen (autor, mantenedor, versión, etc).
+
+  ```bash
+  LABEL <key>=value<value>
+  LABEL <key1>=<value1> <key2>=<value2> ...
+  ```
+
+  * Puede haber más de una **LABEL** por **Dockerfile**.
+  * Consiste en un conjunto de clave-valor, y pueden ir varias por línea.
+  * **MAINTAINER** -> Creador de la imagen, pero está deprecated. Usar **LABEL**.
+* **RUN** -> Comandos a ejecutar ANTES de ser creada (por ejemplo, paquetes a instalarle a la imagen base).
+
+  ```bash
+  RUN <command>
+  RUN ["executable", "param1", "param2"]
+  ```
+
+  * Puede haber varias directivas **RUN** en un **Dockerfile**.
+  * Se debe usar comillas dobles `"` no comillas simples `'`.
+* **COPY** -> Copia ficheros locales a la imagen.
+
+  ```bash
+  COPY <src> <dest>
+  COPY <src1> <src2> ... <dest>
+  COPY [--chown=<user>:<group>] <src> ... <dest>
+  COPY [--chown=<user>:<group>] ["<src>", ... "<dest>"]
+  ```
+
+  * Puede haber varios **COPY** por **Dockerfile**.
+  * `--chown` solo se puede usar en Linux (en Windows no).
+* **ADD** -> Hace lo mismo que **COPY**, pero además solo copia ficheros locales. Puedes copiar contenido desde una URL, o si el fichero está comprimido, al usar **ADD** lo descomprime.
+
+  ```bash
+  ADD <src> <dest>
+  ADD <src1> <src2> ... <dest>
+  ADD [--chown=<user>:<group>] <src> ... <dest>
+  ADD [--chown=<user>:<group>] ["<src>", ... "<dest>"]
+  ```
+
+  * Puede haber varios **ADD** en el **Dockerfile**.
+  * `--chown` solo sirve en Linux (en Windows no va).
+  * Se pueden usar ciertas reglas en `<src>` y `<dest>` como `*.py` (todos los ficheros que acaben en *.py*).
+* **ENV** -> Variable de entorno.
+
+  ```bash
+  ENV key value
+  ENV <key1>=<value1> <key2>=<value2> ...
+  ```
+
+  * Puede haber varias **ENV** por **Dockerfile**.
+  * Si alguna **ENV** es igual que alguna **ARG**, la sobreescribe (**ENV** > **ARG**).
+* **WORKDIR** -> Directorio de trabajo de la imagen.
+
+  ```bash
+  WORKDIR <path>
+  ```
+
+  * Puede haber varios **WORKDIR** dentro del **Dockerfile** (aunque no tiene sentido).
+  * Sirve para definir el directorio con las directivas **RUN**, **CMD**, **ENTRYPOINT**, **COPY**, **ADD**.
+  * Este ejemplo hace que el directorio de trabajo sea `/a/b/c`
+
+    ```bash
+    WORKDIR /a
+    WORKDIR b
+    WORKDIR c
+    ```
+
+    Que se podría poner de manera más simple con
+
+    ```bash
+    WORKDIR /a/b/c
+    ```
+
+* **EXPOSE** -> Exponer por defecto un puerto del contenedor.
+
+  ```bash
+  EXPOSE <port> [<port>/<protocol> ...]
+  ```
+
+  * Puede haber varios **EXPOSE** por **Dockerfile**.
+  * Si no se especifica el protocolo, por defecto toma `tcp`, pero si quieres `udp` tienes que especificarlo.
+  * Si quisieras que permita los dos protocolos, se debe incluir en dos líneas.
+
+    ```bash
+    EXPOSE 80/tcp
+    EXPOSE 80/udp
+    ```
+
+  * Con la opción `-p` se sobreescribe lo del Dockerfile `docker run -p 80:80/tcp 80:80/udp ...`.
+  * Esto se gestiona con `docker network`.
+* **USER** -> Sirve para indicar dentro del Dockerfile un usuario.
+
+  ```bash
+  USER <user>[:<group>]
+  USER <UID>[:<GID>]
+  ```
+
+  * Puede haber varios **USER** dentro del **Dockerfile**.
+  * Son para ejecutar **RUN**, **CMD** o **ENTRYPOINT** con un usuario especifico, en lugar de root.
+  * El usuario por defecto de un **Dockerfile** es root.
+* **VOLUME** -> Para persistencia de datos, indicamos al contenedor donde almacenar sus datos en un directorio del Docker Host (nuestra máquina).
+
+  ```bash
+  VOLUME ["/data"]
+  ```
+
+  * Esto es un concepto más avanzado y se ve en su propia sección.
+* **CMD** -> Acción por defecto al crear el contenedor.
+
+  ```bash
+  CMD ["executable", "param1", "param2"]
+  CMD ["param1", "param2"]
+  CMD command param1 param2
+  ```
+
+  * **Solo** puede haber **una CMD por Dockerfile**.
 
 La forma de crear un contenedor a partir de un Dockerfile (que además así es como se tiene que llamar el fichero) es con
 
@@ -231,4 +368,6 @@ La forma de crear un contenedor a partir de un Dockerfile (que además así es c
 docker build -t <nombre-contenedor>:<tag-del-contenedor-es-opcional> <path-absoluto-hasta-el-dockerfile>
 ```
 
-## pene
+## .dockerignore -> Descartar ficheros para crear una imagen
+
+El `.dockerignore` equivale al `.gitignore` de git. Es un fichero donde indicarle al Dockerfile que archivos y/o directorios no cargar en la imagen.
