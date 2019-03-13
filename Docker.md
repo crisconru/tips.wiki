@@ -71,14 +71,6 @@ Con este comando podemos ver todas las imagenes que se han descargado en el sist
 docker images
 ```
 
-### Hello World de Docker
-
-Para hacer un ***Hola mundo*** en Docker, lo que se hace es ejecutar un contenedor de la imagen **hello-world**. Para ello podemos bajar la imagen con `docker pull hello-world` y luego ejecutarlo. O bien ejecutarlo directamente y ya docker se encarga de bajar la imagen si n está y ejecutarla. Para ello hacemos
-
-```bash
-docker run hello-world
-```
-
 Veremos como después de descargar la imagen, la ejecuta y obtenemos un mensaje por pantalla generado por el contenedor.
 
 ### docker ps -> Ver los contenedores ejecutándose / ejecutados
@@ -99,15 +91,22 @@ Más info con el comando `docker ps --help`
 
 ### docker run -> Lanzar contenedores
 
-Para lanzar un contenedor, como el **hello-world** antes, basta con usar
+Para lanzar un contenedor basta con usar
 
 ```bash
 docker run <opciones> <contenedor> <comandos>
 ```
 
+Para hacer un ***Hola mundo*** en Docker, lo que se hace es ejecutar un contenedor de la imagen **hello-world**. Para ello podemos bajar la imagen con `docker pull hello-world` y luego ejecutarlo. O bien ejecutarlo directamente y ya docker se encarga de bajar la imagen si n está y ejecutarla. Para ello hacemos
+
+```bash
+docker run hello-world
+```
+
 Tanto las opciones como los comandos son opcionales. Por ejemplo si queremos ejecutar el hello-world hacemos `docker run hello-world`.  
 
 Más info -> `docker run --help`.
+
 
 #### Lanzar contenedor con comando
 
