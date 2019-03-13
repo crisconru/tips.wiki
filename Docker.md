@@ -33,7 +33,9 @@ Ahora hay que cerrar sesión / logout / reiniciar, y volver a entrar para que lo
 
 Lo primero que se recomienda es hacerse una cuenta en [Docker Hub](https://hub.docker.com/). Esta es una plataforma donde se suben y donde poder ir subiendo, imágenes docker.
 
-## docker search -> Buscar imágenes
+## Comandos para trabajar con Docker
+
+### docker search -> Buscar imágenes
 
 Una vez hecha la cuenta, podemos buscar imágenes tanto desde la web, como desde la terminal con el comando `docker search`. Por ejemplo si quiero buscar una imagen de Ubuntu por ejemplo haría  
 
@@ -47,7 +49,7 @@ Y veremos la cantidad de imágenes disponibles de ubuntu que se han creado, ofic
 docker search ubuntu:14.04
 ```
 
-## docker pull -> Descargar imágenes
+### docker pull -> Descargar imágenes
 
 Para poder descargar una imagen basta con poner `docker pull <nombre-de-la-imagen>`. Por ejemplo si queremos descargar la ubuntu oficial haríamos
 
@@ -61,7 +63,7 @@ Pero si por ejemplo nos interesa más la ubuntu de pivotaldata, es tan sencillo 
 docker pull pivotaldata/ubuntu
 ```
 
-## docker images -> Ver imágenes descargadas en el sistema
+### docker images -> Ver imágenes descargadas en el sistema
 
 Con este comando podemos ver todas las imagenes que se han descargado en el sistema. **OJO**, imagén es distinto de contenedor, podemos tener varios contenedores de la misma imagen.
 
@@ -69,7 +71,7 @@ Con este comando podemos ver todas las imagenes que se han descargado en el sist
 docker images
 ```
 
-## Hello World de Docker
+### Hello World de Docker
 
 Para hacer un ***Hola mundo*** en Docker, lo que se hace es ejecutar un contenedor de la imagen **hello-world**. Para ello podemos bajar la imagen con `docker pull hello-world` y luego ejecutarlo. O bien ejecutarlo directamente y ya docker se encarga de bajar la imagen si n está y ejecutarla. Para ello hacemos
 
@@ -79,7 +81,7 @@ docker run hello-world
 
 Veremos como después de descargar la imagen, la ejecuta y obtenemos un mensaje por pantalla generado por el contenedor.
 
-## docker ps -> Ver los contenedores ejecutándose / ejecutados
+### docker ps -> Ver los contenedores ejecutándose / ejecutados
 
 Para poder ver los contenedores ejecutándose hacemos
 
@@ -95,7 +97,7 @@ docker ps -a
 
 Más info con el comando `docker ps --help`
 
-## docker run -> Lanzar contenedores
+### docker run -> Lanzar contenedores
 
 Para lanzar un contenedor, como el **hello-world** antes, basta con usar
 
@@ -107,11 +109,11 @@ Tanto las opciones como los comandos son opcionales. Por ejemplo si queremos eje
 
 Más info -> `docker run --help`.
 
-### Lanzar contenedor con comando
+#### Lanzar contenedor con comando
 
 Para ver por ejemplo el filesystem del contenedor ubuntu hacemos `docker run ubuntu ls`.  
 
-### Contenedores interactivos
+#### Contenedores interactivos
 
 Para que el contenedor ubuntu no se pare por ejemplo, podemos acceder con la opción **interactive** y con **tty**
 
@@ -121,7 +123,7 @@ docker run -i -t ubuntu bash
 
 Ahora estamos dentro del container y podemos ejecutar comandos o lo que queramos.
 
-### Asignarle un nombre al contenedor
+#### Asignarle un nombre al contenedor
 
 Para asignarle un nombre al contenedor para ser usado de manera más cómoda, hay que usar la opción `--name`
 
@@ -131,7 +133,7 @@ docker run --name perico -it ubuntu
 
 Este nombre se podrá usar en sustitución del **id** del contenedor en muchos comandos, haciendo así más fácil su uso.
 
-### Salir del contenedor
+#### Salir del contenedor
 
 * Salir del contenedor y apagarlo / matarlo:
   * Para salir del contenedor podemos ejecutar el comando `exit`
@@ -142,7 +144,7 @@ Este nombre se podrá usar en sustitución del **id** del contenedor en muchos c
   * Después ***Q***
   * Es decir -> ***Ctrl+P***, ***D***
 
-## docker start -> Volver a arrancar un contenedor
+### docker start -> Volver a arrancar un contenedor
 
 Con `docker ps -a` podemos ver los contenedores que ya no están activos (STATUS = Exited). Si queremos volver a la lanzar uno, debemos de copiar su id y ejecutar
 
@@ -152,7 +154,7 @@ docker start <id-contenedor>
 
 También podemos usar el **name** del contenedor en lugar de su id.
 
-## docker attach -> Entrar en un contenedor activo
+### docker attach -> Entrar en un contenedor activo
 
 Para poder entrar dentro de un contenedor que se está ejecutando debemos de tener su id y ejecutar
 
@@ -162,7 +164,7 @@ docker attach <id-contenedor>
 
 También podemos usar el **name** del contenedor en lugar de su id.
 
-## docker stop -> Parar un contenedor
+### docker stop -> Parar un contenedor
 
 Para acabar con la ejecución de un contenedor usamos el comando
 
@@ -170,7 +172,7 @@ Para acabar con la ejecución de un contenedor usamos el comando
 docker stop <id-o-nombre-del-contenedor>
 ```
 
-## docker rm / rmi -> Borrar contenedor / imagen
+### docker rm / rmi -> Borrar contenedor / imagen
 
 Para borrar contenedor hacemos
 
@@ -186,7 +188,7 @@ docker rmi <imagen>
 
 Más info -> `docker rm --help` | `docker rmi --help`
 
-## docker history -> Ver el historial de una imagen
+### docker history -> Ver el historial de una imagen
 
 Para poder ver todos los pasos que ha llevado a cabo hacer una imagen se usa
 
@@ -202,7 +204,7 @@ docker history -H <imagen>
 
 Más info -> `docker history --help`
 
-## docker commit -> Crear una imagen a partir de un contenedor modificado
+### docker commit -> Crear una imagen a partir de un contenedor modificado
 
 Supongamos que hemos abierto un contenedor, hemos modificado cosas y lo tenemos listo para trabajar. Si queremos crear una imagen así para poder usarla, lo que haríamos sería
 
@@ -222,7 +224,13 @@ Más info -> `docker commit --help`
 
 ## Dockerfile -> Crear imagen desde cero
 
-Para poder crear una imagen desde otra con todo lo que necesita, pero de manera más cómoda, lo que se usan son unos ficheros de texto llamados `Dockerfile`. Este fichero tiene ciertas palabras clave o directivas:
+Info oficial -> [aquí](https://docs.docker.com/engine/reference/builder/)
+
+Para poder crear una imagen desde otra con todo lo que necesita, pero de manera más cómoda, lo que se usan son unos ficheros de texto llamados `Dockerfile`.
+
+### Estructura / Directivas del Dockerfile
+
+Este fichero tiene ciertas palabras clave o directivas:
 
 * `FROM` -> Imagen base en la que se va a basar la nueva.
 
@@ -233,7 +241,7 @@ Para poder crear una imagen desde otra con todo lo que necesita, pero de manera 
   ```
 
   * Es la **primera** **directiva** del `Dockerfile`.
-  * Puede haber varias `FROM`.
+  * Puede haber varias `FROM` para usar lo que se llama el ***Multi-Stage-Build***.
   * Puede ir precedida de la directiva `ARG`
 
     ```bash
@@ -363,12 +371,88 @@ Para poder crear una imagen desde otra con todo lo que necesita, pero de manera 
 
   * **Solo** puede haber **una CMD por Dockerfile**.
 
-La forma de crear un contenedor a partir de un `Dockerfile` (que además así es como se tiene que llamar el fichero) es con
-
-```bash
-docker build -t <nombre-contenedor>:<tag-del-contenedor-es-opcional> <path-absoluto-hasta-el-dockerfile>
-```
-
-## .dockerignore -> Descartar ficheros para crear una imagen
+### .dockerignore -> Descartar ficheros para crear una imagen
 
 El `.dockerignore` equivale al `.gitignore` de git. Es un fichero donde indicarle al `Dockerfile` que archivos y/o directorios no cargar en la imagen.
+
+### docker build -> Construir imagen desde el Dockerfile
+
+Por defecto el fichero se tiene que llamar `Dockerfile`, y para crear la imagen se hace
+
+```bash
+docker build
+```
+
+Si queremos usar otro fichero con otro nombre como `Dockerfile` hay que usar la opción `-f`
+
+```bash
+docker build -f <nombre-fichero-dockerfile>
+```
+
+Se recomienda usar siempre la opción `-t` para asignarle un nombre y opcionalmente un tag a la imagen. Si no se especifica el tag, docker pone por defecto `latest`
+
+```bash
+docker build -t <name>[:<tag>]
+```
+
+Se le puede indicar el path donde está el `Dockerfile`, y este path puede ser incluso una url de un repo git. Se recomienda usar
+
+```bash
+docker build -t <nombre>:<tag> <path-absoluto-hasta-el-dockerfile>
+```
+
+Más info:
+
+* [Oficial](https://docs.docker.com/engine/reference/commandline/build/)
+* `docker build --help`
+
+### Imágenes huérfanas / colgadas -> Dangling images
+
+Si al construir varias imágenes del mismo `Dockerfile`, estas se llaman igual (porque no hemos especificado nombres y tags distintos), solo la más nueva tiene el nombre y todas las demás quedan huérfanas. Al usar `docker images` vemos come en su `REPOSITORY` pone `<none>` y en `TAG` pasa igual. Por eso **HAY QUE USAR TAGS**.
+
+La forma de ver todas estas imágenenes colgadas es con
+
+```bash
+docker images -f dangling=true
+```
+
+Lo lógico es borrar todas estas imágenes, para ello añadimos a la sentencia anterior `-q` para ver solo los ids y luego usar el comando `docker rmi`. Una forma automática de hacer esto es
+
+```bash
+docker images -f dangling=true -q | xargs docker rmi
+```
+
+### Multi-Stage-Build
+
+Es probable que a veces necesitemos usar algo (fichero, carpetas, ...) de alguna imagen para poder usarlo en otra. Tendríamos dos opciones:
+
+1. Crear una imagen con "las dos imagenes dentro", es decir, crear una imagen más pesada.
+2. Generar los recursos en una imagen temporal y copiarlos a la imagen final -> Multi-Stage-Build.
+
+La forma de hacer el paso 2. consiste en usar varios `FROM` dentro del `Dockerfile`. A cada `FROM` se asigna un alias y para poder llamar algo de esa imagen usamos la opción `--from=<alias>`. El último `FROM` es con el que se va a construir la imagen, pero los anteriores los ejecuta y podemos copiar los ficheros en las instrucciones a partir del último `FROM`. Un ejemplo
+
+```bash
+FROM <imagen-que-genera-fichero> AS <alias-de-ayuda>
+
+# Operaciones
+
+FROM <imagen-final>
+
+COPY --from=<alias-de-ayuda> <fichero-src-en-la-imagen-de-arriba> <fichero-dest-en-mi-imagen-final>
+```
+
+La imagen base va a ser `<imagen-final>`, y todas las demás no entran dentro, pero si se generan para poder hacer el `COPY`.
+
+### Buenas prácticas Dockerfile
+
+Info oficial -> [aquí](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/)
+
+* Contenedor efímero -> Fácilmente destruible
+* Un servicio por contenedor
+* Crear un .dockerignore para evitar archivos pesados
+* Cuantas menos capas mejor:
+  * Argumentos largos separados con `\`.
+  * Varios argumentos en una sola capa (en vez de muchas capas).
+* No instalar paquetes innecesarios (solo el servicio).
+* Usar Multi-Stage-Build.
+* Usar `LABEL` para documentar (versiones, descripciones, etc).
