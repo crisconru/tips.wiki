@@ -91,11 +91,15 @@ Más info con el comando `docker ps --help`
 
 ### docker run -> Lanzar contenedores
 
-Para lanzar un contenedor basta con usar
+Para lanzar un contenedor basta con usar (tanto las opciones como los comandos son opcionales)
 
 ```bash
-docker run <opciones> <contenedor> <comandos>
+docker run [<opciones>] <contenedor> [<comandos>]
 ```
+
+Más info -> `docker run --help`.
+
+#### Hello World
 
 Para hacer un ***Hola mundo*** en Docker, lo que se hace es ejecutar un contenedor de la imagen **hello-world**. Para ello podemos bajar la imagen con `docker pull hello-world` y luego ejecutarlo. O bien ejecutarlo directamente y ya docker se encarga de bajar la imagen si n está y ejecutarla. Para ello hacemos
 
@@ -103,10 +107,15 @@ Para hacer un ***Hola mundo*** en Docker, lo que se hace es ejecutar un contened
 docker run hello-world
 ```
 
-Tanto las opciones como los comandos son opcionales. Por ejemplo si queremos ejecutar el hello-world hacemos `docker run hello-world`.  
+#### Puertos
 
-Más info -> `docker run --help`.
+Por defecto todos los contenedores tienen todos los puertos cerrados. En muchos casos tienen ciertos puertos para poder consumir un servicio y el propio contenedor te dice que puertos y que tráfico soportan. La gracia aquí está en que nosotros podemos asignarle cualquier puerto del Host a ese puerto del contenedor con la opción `-p <puerto-host>:<puerto-contenedor>`. En el ejemplo ejecuto un docker con un jenkins, y le asígno el puerto 80 de mi máquina (que es el que usan los navegadores) al puerto 8080 del contenedor (que es por donde se despacha el jenkins).
 
+```bash
+docker run -p 80:8080 jenkins
+```
+
+Esto es un buena solución en cuestiones de seguridad y de escalabilidad, ya que el contenedor tiene los puertos por defecto pero el host no.
 
 #### Lanzar contenedor con comando
 
@@ -124,13 +133,17 @@ Ahora estamos dentro del container y podemos ejecutar comandos o lo que queramos
 
 #### Asignarle un nombre al contenedor
 
-Para asignarle un nombre al contenedor para ser usado de manera más cómoda, hay que usar la opción `--name`
+Para asignarle un nombre al contenedor para ser usado de manera más cómoda, hay que usar la opción `--name`. Este nombre se podrá usar en sustitución del **id** del contenedor en muchos comandos, haciendo así más fácil su uso.
 
 ```bash
 docker run --name perico -it ubuntu
 ```
 
-Este nombre se podrá usar en sustitución del **id** del contenedor en muchos comandos, haciendo así más fácil su uso.
+Si queremos renombrar un contenedor debemos usar el comando `docker rename`.
+
+```bash
+docker rename <nombre-actual-del-contenedor> <nuevo-nombre-del-contenedor>
+```
 
 #### Salir del contenedor
 
@@ -143,15 +156,15 @@ Este nombre se podrá usar en sustitución del **id** del contenedor en muchos c
   * Después ***Q***
   * Es decir -> ***Ctrl+P***, ***D***
 
-### docker start -> Volver a arrancar un contenedor
+### docker start / restart -> Arrancar un contenedor parado
 
-Con `docker ps -a` podemos ver los contenedores que ya no están activos (STATUS = Exited). Si queremos volver a la lanzar uno, debemos de copiar su id y ejecutar
+Con `docker ps -a` podemos ver los contenedores que ya no están activos (`STATUS = Exited`). Si queremos volver a la lanzar uno, debemos de copiar su id (podemos usar el **name** del contenedor en lugar de su id) y ejecutar
 
 ```bash
 docker start <id-contenedor>
 ```
 
-También podemos usar el **name** del contenedor en lugar de su id.
+También existe el comando `docker restart`
 
 ### docker attach -> Entrar en un contenedor activo
 
@@ -162,6 +175,14 @@ docker attach <id-contenedor>
 ```
 
 También podemos usar el **name** del contenedor en lugar de su id.
+
+### docker exec -> Ejecutar comandos en un contenedor activo
+
+Si queremos que dentro de un contenedor que ya se encuentra activo se ejecute algún comando se usa
+
+```bash
+docker exec [<opciones>] <id-o-name-contenedor> <comando> [<argumentos>]
+```
 
 ### docker stop -> Parar un contenedor
 
