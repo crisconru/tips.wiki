@@ -156,6 +156,14 @@ docker rename <nombre-actual-del-contenedor> <nuevo-nombre-del-contenedor>
   * Después ***Q***
   * Es decir -> ***Ctrl+P***, ***D***
 
+#### Limitar recursos
+
+Ejemplo, limitar memoria a 500MB y solo usar hasta 2 cores
+
+```bash
+docker run -m "500mb" --cpu-set-cpus 0-1 <imagen>
+```
+
 ### docker start / restart -> Arrancar un contenedor parado
 
 Con `docker ps -a` podemos ver los contenedores que ya no están activos (`STATUS = Exited`). Si queremos volver a la lanzar uno, debemos de copiar su id (podemos usar el **name** del contenedor en lugar de su id) y ejecutar
@@ -194,16 +202,22 @@ docker stop <id-o-nombre-del-contenedor>
 
 ### docker rm / rmi -> Borrar contenedor / imagen
 
+Para borrar imagen
+
+```bash
+docker rmi <imagen>
+```
+
 Para borrar contenedor hacemos
 
 ```bash
 docker rm <id-o-name-del-contenedor>
 ```
 
-Para borrar imagen
+Si quisieramos que un contenedor se borrase una vez se dejara de ejecutar
 
 ```bash
-docker rmi <imagen>
+docker run --rm <imagen>
 ```
 
 Más info -> `docker rm --help` | `docker rmi --help`
@@ -224,18 +238,37 @@ docker history -H <imagen>
 
 Más info -> `docker history --help`
 
-### docker commit -> Crear una imagen a partir de un contenedor modificado
+### docker logs -> Ver los logs (salidas) de un contenedor
+
+```bash
+docker logs [<opciones>] <contenedor>
+```
+
+### docker stats -> Ver consumo de recursos de un contenedor
+
+```bash
+docker stats [<opciones>] <contenedor1> <contenedor2> ...
+```
+
+### docker cp -> Copiar ficheros a / desde un contenedor activo
+
+```bash
+docker cp [<options>] <src-path> <contenedor>:<dest-path>
+docker cp [<options>] <contenedor>:<src-path> <dest-path>
+```
+
+### docker commit -> Crear una imagen a partir de un contenedor (modificado)
 
 Supongamos que hemos abierto un contenedor, hemos modificado cosas y lo tenemos listo para trabajar. Si queremos crear una imagen así para poder usarla, lo que haríamos sería
 
 ```bash
-docker commit <id-o-name-del-contenedor-modificado> <nombre-imagen-nueva>
+docker commit <contenedor-modificado> <nombre-imagen-nueva>
 ```
 
 Podemos además ejecutar comandos previos al commit para crear la nueva imagen. Por ejemplo, supongamos una imagen de ubuntu que le hemos instalado el servidor Apache2 y hemos lanzado el servicio. Con
 
 ```bash
-docker commit --change='CMD ["apache2ctl", "-D FOREGROUND"]' -c "EXPOSE 85" <id-o-name-del-contenedor> <nombre-de-la-nueva-imagen>
+docker commit --change='CMD ["apache2ctl", "-D FOREGROUND"]' -c "EXPOSE 85" <contenedor> <nombre-de-la-nueva-imagen>
 ```
 
 exponemos el puerto 85 del contenedor y tenemos el apache2 en primer plano.
