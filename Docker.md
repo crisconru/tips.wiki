@@ -509,3 +509,6 @@ Info oficial -> [aquí](https://docs.docker.com/develop/develop-images/dockerfil
 * No instalar paquetes innecesarios (solo el servicio).
 * Usar Multi-Stage-Build.
 * Usar `LABEL` para documentar (versiones, descripciones, etc).
+
+## Docker Volumes
+
