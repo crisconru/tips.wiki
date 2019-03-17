@@ -564,6 +564,8 @@ docker volume ls -f dangling=true -q | xargs docker volume rm
 
 ## Docker Network
 
+Información oficial -> [aquí](https://docs.docker.com/network/)
+
 Tipos de redes:
 
 * Bridge
