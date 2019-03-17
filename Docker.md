@@ -257,6 +257,12 @@ docker cp [<options>] <src-path> <contenedor>:<dest-path>
 docker cp [<options>] <contenedor>:<src-path> <dest-path>
 ```
 
+### docker inspect -> Obtener información de bajo nivel de un contenedor
+
+```bash
+docker inspect [<opciones>] <contenedor> [<contenedor2> <contenedor3> ...]
+```
+
 ### docker commit -> Crear una imagen a partir de un contenedor (modificado)
 
 Supongamos que hemos abierto un contenedor, hemos modificado cosas y lo tenemos listo para trabajar. Si queremos crear una imagen así para poder usarla, lo que haríamos sería
@@ -565,6 +571,10 @@ docker volume ls -f dangling=true -q | xargs docker volume rm
 ## Docker Network
 
 Información oficial -> [aquí](https://docs.docker.com/network/)
+
+```bash
+docker network <command>
+```
 
 Tipos de redes:
 
