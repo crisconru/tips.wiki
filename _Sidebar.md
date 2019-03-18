@@ -3,6 +3,8 @@
 * DevOps
   * Ansible
   * [Docker](https://github.com/crisconru/tips/wiki/Docker)
+* IDEs
+  * [Visual Studio Code](https://github.com/crisconru/tips/wiki/vscode)
 * Linux
   * [Fecha y Hora](https://github.com/crisconru/tips/wiki/Fecha-y-Hora)
   * [Ficheros](https://github.com/crisconru/tips/wiki/Ficheros)
