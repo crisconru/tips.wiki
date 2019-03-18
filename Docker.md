@@ -640,19 +640,19 @@ sudo chmod +x /usr/local/bin/docker-compose
 Con este comando lanza docker-compose y ejecuta el fichero por defecto `docker-compose.yml`
 
 ```bash
-docker-compose up [-d]
+docker-compose [-p <nombre-proyecto>] up [-d]
 ```
 
 Si queremos que levante un fichero docker-compose especifico, hacemos
 
 ```bash
-docker-compose up [-d] -f <fichero-docker-compose>
+docker-compose [-p <nombre-proyecto>] -f <fichero-docker-compose> up [-d]
 ```
 
 ### docker-compose down -> Parar y eliminar todo lo que ha hecho docker-compose
 
 ```bash
-docker-compose down [-d] [-f <fichero-docker-compose>]
+docker-compose [-f <fichero-docker-compose>] down [-d]
 ```
 
 ### Estructura
@@ -732,6 +732,11 @@ docker-compose down
 
 * `command` -> Mandarle un comando, sobreescribiendo el del `Dockerfile` (si lo hubiera).
 * `ports` -> Exponer los puertos
+* `restart` -> Política de reinicio (información [aquí](https://docs.docker.com/config/containers/start-containers-automatically/))
+  * `no` -> Por defecto.
+  * `on-failure` -> Reiniciar el contenedor si hay un error.
+  * `always` -> Reiniciar si el contenedor se para (si se ha parado a mano, se reiniciará cuando se reinicie el demonio de docker).
+  * `unless-stopped` -> Parecido a `always` pero no se reinicia cuando se reinicia el demonio de docker.
 
 ### volumes
 
