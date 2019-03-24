@@ -11,7 +11,7 @@ Enlaces de ayuda:
 
 Para instalar micropython en nuestra placa hay que seguir los siguientes pasos:
 
-1. Hay que **instalar** `esptool` en Python (se recomienda usar un virtualenv).
+1. **Instalar** `esptool` en Python (se recomienda usar un virtualenv).
 
    ```bash
    pip install esptool
@@ -64,7 +64,7 @@ Enlaces de ayuda:
 
 Para instalar micropython en nuestra placa hay que seguir los siguientes pasos:
 
-1. Hay que instalar `esptool` en Python (se recomienda usar un virtualenv).
+1. **Instalar** `esptool` en Python (se recomienda usar un virtualenv).
 
    ```bash
    pip install esptool
