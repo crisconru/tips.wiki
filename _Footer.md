@@ -1,0 +1,1 @@
+[Índice](https://github.com/crisconru/tips/wiki)
