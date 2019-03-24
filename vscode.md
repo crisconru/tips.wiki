@@ -185,28 +185,44 @@ Empezamos con los atajos de teclado / shortcuts:
   Ctrl + Shift + U
   ```
 
-* atajo
+* Ver definiciones de clases / funciones / etc, en un fichero
 
   ```bash
-
+  # Primero es abrir el menu con
+  ⌘ P
+  Ctrl + P
+  # Luego escribir
+  @
+  # Si queremos que ordene por tipo (clases, funciones, etc), ponemos
+  @:
   ```
 
-* atajo
+* Ir a una línea
 
   ```bash
-
+  ⌃ G
+  Ctrl + G
   ```
 
-* atajo
+* Markdown Preview
 
   ```bash
-
+  # Abrir vista previa
+  ⌘ ⌃ V
+  Ctrl + Shift + V
+  # Abrir vista previa en el lateral
+  ⌘ K, V
+  Ctrl + K, V
+  # Abrir vista previa fija en el lateral
+  Hay que ejecutarlo desde la paleta de comandos o asignarle un atajo
   ```
 
-* atajo
+* Reemplazar símbolo
 
   ```bash
-
+  # Poner el cursor sobre el nombre de la clase / funcion / etc y apretar
+  F2
+  # Escribir el sustituto y presionar ENTER
   ```
 
 * atajo
