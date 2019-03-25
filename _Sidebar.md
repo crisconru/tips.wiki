@@ -22,3 +22,4 @@
     * [CSS3](https://github.com/crisconru/tips/wiki/CSS)
     * JS
   * Backend
+    * [Django](https://github.com/crisconru/tips/wiki/Django)

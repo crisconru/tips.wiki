@@ -24,3 +24,4 @@ Estos son algunos minitutoriales-recordatorios rápidos, para hacer algunas tare
     * [CSS3](https://github.com/crisconru/tips/wiki/CSS)
     * JS
   * Backend
+    * [Django](https://github.com/crisconru/tips/wiki/Django)
