@@ -485,4 +485,43 @@ Django por defecto no puede servir ficheros multimedia (imágenes, vídeos, etc)
 
 ## MVT Modelo-Vista-Template
 
-Django se basa en el paradigma MVT
+Django se basa en el paradigma MVT, que está basado en el MVC (Modelo-Vista-Controlador). Estos paradigmas indican básicamente como es el flujo de trabajo y a la vez permiten desacoplar las distintas partes del proyecto. Es un poco lioso al principio si vienes del MVC.
+
+En el MVC tienes:
+
+* Modelo -> Como está creada y almacenada la información (BBDD).
+* Vista -> Es la parte encargada de la interfaz visual (Frontend).
+* Controlador -> Como se manipula y trabaja con la información detrás de la interfaz (Backend).
+
+En el MVT hay:
+
+* Modelo -> Igual que el anterior (BBDD).
+* Vista -> Equivale en realidad al Controlador (Backend).
+  * Por eso decía que es lioso, porque al Controlador en Django se le llama Vista.
+  * Y a la Vista se le llama Template.
+* Template -> Equivale a la Vista (Frontend).
+
+Hay que tener en cuenta que **MVT define el flujo de desarrollo**. En el MVT nosotros desarrollamos siguiendo estos pasos:
+
+1. MODELO
+   * `models.py` -> Creamos / modificamos el Modelo (BBDD).
+   * `admin.py` -> Habilitamos las opciones que sean necesarias en el Admin.
+2. VISTA
+   * `views.py` -> Creamos / modificamos la Vista (Backend).
+   * `urls.py` -> Habilitamos el acceso a través de la web a esa vista.
+3. TEMPLATE
+   * `templates/<app>/` -> Creamos / modificamos la Template (Frontend).
+   * `static/<app>/` -> Creamos / modificamos los estáticos (CSS's, JS's).
+
+Pero el flujo que sigue Django para servir una web en un enlace concreto es:
+
+1. El navegador hace una petición a una url concreta.
+2. Eso entra por el `urls.py` del proyecto y se redirecciona hasta llegar al `urls.py` de la app concreta.
+3. De ahí se pasa a la vista, `views.py`.
+4. El `views.py` interactua con la bbdd gracias al `models.py`.
+5. Después computar toda la info, devuelve la template específica, `<app>/templates/<app>/<vista>.html`, ya formateada (con los tags sustituidos por su valor final).
+6. El navegador renderiza el fichero y sirve la web.
+
+### Ejemplo práctico
+
+Vamos a ver como usar todo esto a través de un ejemplo.
