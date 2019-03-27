@@ -1,4 +1,8 @@
-# Crear proyecto Django
+# Django Principiante
+
+Vamos a ver como empezar con Django a través de un mini ejemplo.
+
+## Crear proyecto Django
 
 Instalamor Django
 
@@ -302,6 +306,7 @@ class Project(models.Model):
     title = models.CharField(max_length=200)
     description = models.TextField()
     image = models.ImageField()
+    link = models.UrlField(null=True, blank=True)  # null para permitir nulo en bbdd, blank para permitir vacío en html
     created = models.DateTimeField(auto_now_add=True)
     updated = models.DateTimeField(auto_now=True)
 
@@ -526,4 +531,104 @@ Pero el flujo que sigue Django para servir una web en un enlace concreto es:
 
 ### Ejemplo práctico
 
-Vamos a ver como usar todo esto a través de un ejemplo.
+Para que tu editor no te de problemas, se recomienda instalar el linter `pylint-django`. Para activarlo hay que hacer:
+
+* Editar los `pylintArgs` con
+  * `--errors-only`
+  * `--load-plugins`
+  * `pytlint_django`
+
+Supongamos que vamos a querer tener una sección portfolio en esta web, llena de los proyectos. Lo primero será crear la app portfolio
+
+```bash
+python manage.py startapp portfolio
+```
+
+1. Tendremos nuestra nueva app portfolio junto con `core` y `miproyecto`. Una vez creada, damos de alta la app en el `settings.py` del proyecto
+
+   ```python
+   INSTALLED_APPS = [
+       'portfolio.apps.PortfolioConfig',
+   ]
+   ```
+
+2. Modelo -> `models.py`:
+   * Quitamos `Projects` del modelo de `core` (en su `models.py`) y nos lo llevamos al `models.py` de `portfolio`.
+   * Hacemos las migraciones en la base de datos con
+
+   ```bash
+   python manage.py makemigrations
+   python manage.py migrate
+   ```
+
+3. Admin -> `admin.py`:
+   * Quitamos el `Projects` de `core` del Admin en su `admin.py`.
+   * Damos de alta `Projects` de `portfolio` en el Admin con su `admin.py`.
+4. Vista -> `views.py`:
+   * Creamos la vista `portfolio` en el `views.py`.
+   * Podemmos usar el modelo en la vista de la siguiente manera
+
+   ```python
+   from django.shortcuts import render
+   from .models import Project
+
+
+   def portfolio(request):
+       template = 'portfolio/portfolio.html'
+       projects = Project.objects.all()
+       context = {'projects': projects}
+       return render(request, template, context)
+
+   ```
+
+5. Urls -> `urls.py`:
+   * En el `urls.py` del proyecto redireccionamos al `urls.py` de `portfolio`
+
+   ```python
+   from django.urls import path, include
+
+   urlpatterns = [
+       path('portfolio/', include('portfolio.urls')),
+   ]
+   ```
+
+   * En el `urls.py` de `portfolio` enlazamos la vista creada.
+
+    ```python
+    from django.urls import path
+    from . import views
+
+    urlpatterns = [
+        path('', views.portfolio, name='portfolio'),
+    ]
+    ```
+
+6. Template -> `miproyecto/portfolio/templates/portfolio/<plantilla>.html`
+   * Creamos el template `miproyecto/portfolio/templates/portfolio/portfolio.html`.
+   * Dentro de esta template, heredamos del `base.html` del `templates` de `core`.
+   * Un ejemplo de como podríamos usar el modelo dentro de la plantilla podria ser un template-tag `{% for %}`, ya que le hemos pasado todos los proyectos.
+
+   ```html
+   {% extends 'core/base.html' %}
+   {% load static %}
+   {% block title%}Portfolio{% endblock%}
+   ...
+   {% block content%}
+   <ul>
+       {% for project in projects %}
+        <li>
+            Título: {{project.title}}
+            Descripción: {{project.description}}
+            Imagen: {{project.image.url}}
+        </li>
+       {% endfor %}
+    </ul>
+   {% endblock }
+   ```
+
+7. Static -> `miproyecto/portfolio/static/portfolio/<archivos>`
+   * si necesito cualquier estático lo uso en `portfolio.html` con
+
+   ```html
+   {% static 'portfolio/<fichero-estatico>' %}
+   ```
