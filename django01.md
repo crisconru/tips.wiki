@@ -513,6 +513,8 @@ Hay que tener en cuenta que **MVT define el flujo de desarrollo**. En el MVT nos
    * `templates/<app>/` -> Creamos / modificamos la Template (Frontend).
    * `static/<app>/` -> Creamos / modificamos los estáticos (CSS's, JS's).
 
+**NOTA**: Un **mnemónico** para recordar esto es **MAVUTS** -> Models.py Admin.py Views.py Urls.py Templates Static.
+
 Pero el flujo que sigue Django para servir una web en un enlace concreto es:
 
 1. El navegador hace una petición a una url concreta.
