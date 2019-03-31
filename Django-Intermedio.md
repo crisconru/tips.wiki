@@ -379,4 +379,567 @@ Esto se ve más fácil con un ejemplo, donde vamos a añadir las RRSS a una web.
   </footer>
   ```
 
-  
+## Template Tags propios
+
+Es una alternativa al Procesador de Contexto más flexible, pero también consume más recursos:
+
+1. En la app que su información sea compartida hay que crear:
+  1. Carpeta `templatetags`
+  2. Dentro un `__init__.py`
+  3. Un fichero python, `ficherotags.py`, para los template tags .
+2. El `ficherotags.py` debe contener los template de django y el modelo de páginas
+
+  ```python
+  from django import template
+  from page.models import Page
+  ```
+
+3. Luego hay que crear un registro de la librería de templates
+
+  ```python
+  register = template.Library()
+  ```
+
+4. Ahora creamos una función, `<nuevotag>`, con el decorador `@register.simple_tag`.
+5. En esa función vamos a poder jugar con las páginas, con por ejemplo `Page.objects.all()`
+6. Para poder usar `<nuevotag>` en un template hay que cargar el fichero `ficherotags.py`.
+
+Ejemplo:
+
+1. Tenemos los típicos links en el footer sobre las cookies y demás.
+2. Creamos una app `pages`
+3. `models.py`
+
+  ```python
+  from django.db import models
+
+
+  # Create your models here.
+  class Page(models.Model):
+      title = models.CharField(verbose_name='Título', max_length=200)
+      content = models.TextField(verbose_name='Contenido')
+      created = models.DateTimeField(auto_now_add=True, verbose_name='Creado')
+      updated = models.DateTimeField(auto_now=True, verbose_name='Actualizado')
+
+      class Meta:
+          verbose_name = 'página'
+          verbose_name_plural = 'páginas'
+          ordering = ['title']
+
+      def __str__(self):
+          return self.title
+
+  ```
+
+4. `views.py`
+
+  ```python
+  from django.shortcuts import render, get_object_or_404
+  from .models import Page
+
+
+  # Create your views here.
+  def page(request, page_id):
+      page = get_object_or_404(Page, id=page_id)
+      template = 'pages/sample.html'
+      context = {'page': page}
+      return render(request, template, context)
+
+  ```
+
+5. `urls.py`
+
+  Proyecto
+
+  ```python
+  from django.urls import path, include
+
+  urlpatterns = [
+      ...
+      # Path del pages
+      path('page/', include('pages.urls')),
+      ...
+  ]
+  ```
+
+  App pages
+
+  ```python
+  from django.urls import path
+  from . import views
+
+
+  urlpatterns = [
+      ...
+      path('<int:page_id>/', views.page, name='page'),
+      ...
+  ]
+
+  ```
+
+6. `pages/templatetags/pages_extra.py`
+
+  ```python
+  from django import template
+  from pages.models import Page
+
+  register = template.Library()
+
+
+  @register.simple_tag
+  def get_page_list():
+      pages = Page.objects.all()
+      return pages
+
+  ```
+
+7. `core/templates/core/base.html`
+
+  ```html
+  {% load pages_extras %}
+  {% get_page_list as page_list %}
+  {% for page in page_list %}
+    <a href="{% url 'page' page.id %}" class="link">{{page.title}}</a> {% if not forloop.last %}.{% endif %}
+  {% endfor %}
+  ```
+
+## Ordenación directa de páginas
+
+Si quisiera dar cierto orden a un tipo de elementos de una app, debemos de:
+
+1. En el `models.py` añadir un campo por ejemplo
+
+  ```python
+  class Page(models.Model):
+    ...
+    order = models.SmallIntegerField(verbose_name='Orden', default=0)
+
+    class Meta:
+      ordering = ['order']
+
+  ```
+
+2. En el `admin.py`
+
+  ```python
+  class PageAdmin(models.ModelAdmin):
+    ...
+    list_display('order')
+  ```
+
+3. Ahora en el Admin puedo administrar pesos para obtener esa ordenación.
+
+## Edición directa de páginas
+
+En el propio procesador de contexto contamos con el usuario de la sesión en `django.contrib.auth.context_processors.auth`. Así que si queremos que ciertas partes aparezcan si un usuario está autenticado, podemos hacer en el template base
+
+```html
+{% if user.is_authenticated %}
+  <p><a href="{% url 'admin:<app>_<modelo>_<accion>' <objeto-id>%}">Editar</a></p>
+{% endif %}
+```
+
+Con el ejemplo anterior sería `base.html`
+
+```html
+{% if user.is_authenticated %}
+  <p><a href="{% url 'admin:pages_page_change' page.id %}">Editar</a></p>
+{% endif %}
+```
+
+## Editor WYSIWYG en el Admin
+
+Para añadir un editor wysiswyg en el Admin podemos usar el `ckeditor`
+
+1. Instalar `ckeditor`
+
+  ```bash
+  pip install django-ckeditor
+  ```
+
+2. Añadirlo en las apps instaladas -> `settings.py`
+
+  ```python
+  INSTALLED_APPS = [
+      ...
+      'ckeditor',
+  ]
+```
+
+3. En el `models.py` de la app donde queremos tener el campo con el editor:
+  1. Importamos `ckeditor.fields.RichTextField`
+  2. Modificamos el campo deseado
+  3. Hacemos las migraciones
+
+  ```python
+  ...
+  from ckeditor.fields import RichTextField
+
+
+  class Page(models.Model):
+    ...
+    content = RichTextField(verbose_name='Contenido')
+  ```
+
+Si queremos redefinir la barra del editor, en el `settings.py` al final añadimos
+
+```python
+# Ckeditor
+CKEDITOR_CONFIGS = {
+    'default': {
+        'toolbar': 'Basic',
+    }
+}
+```
+
+El modo `'Basic'` es el más simple, pero podemos poner `None` si queremos tener todas las opciones.
+
+Repo Oficial -> [aquí](https://github.com/django-ckeditor/django-ckeditor)  
+Docu Oficial -> [aquí](https://django-ckeditor.readthedocs.io/en/latest/)
+
+En su repo nos viene de ejemplo esto
+
+```python
+CKEDITOR_CONFIGS = {
+    'default': {
+        'toolbar': 'Custom',
+        'toolbar_Custom': [
+            ['Bold', 'Italic', 'Underline'],
+            ['NumberedList', 'BulletedList', '-', 'Outdent', 'Indent', '-', 'JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock'],
+            ['Link', 'Unlink'],
+            ['RemoveFormat', 'Source']
+        ]
+    }
+}
+```
+
+Para que el contenido creado en el editor se vea sin problemas en el template, tenemos que ponerle el filtro `safe` al tag donde esté este contenido. En el ejemplo anterior en `miproyecto/pages/templates/pages/sample.html`
+
+```html
+{{page.content|safe}}
+```
+
+## Formularios
+
+Para usar formularios en una app:
+
+1. Crear en la app `forms.py`
+2. Al igual que con los modelos:
+  1. Importamos el "modelo" -> `from django import forms`
+  2. Creamos una clase que herede del "modelo" -> `class MiClaseForm(forms.Form):`
+  3. Generamos los campos del formulario, por ejemplo
+
+    ```python
+    name = forms.CharField(label='Nombre', required=True)
+    email = forms.EmailField(label='Email', required=True)
+    content = forms.CharField(label='Contenido', required=True, widget=forms.Textarea)
+    ```
+
+3. En el `views.py` importamos el o los formularios, y los añadimos al contexto de la vista.
+
+  ```python
+  from django.shortcuts import render
+  from .forms import MiClaseForm
+
+
+  def mivista(request):
+    template = 'miapp/miapp.html'
+    context = {
+        'form': MiClaseForm(),
+    }
+    return render(request, template, context)
+
+```
+
+4. En el template lo dibujamos:
+  * Simplemente con `{{form}}` ya lo saca, pero totalmente desformateado.
+  * Podemos darle un formato más como párrafos `{{form.as_p}}`.
+  * Como si fuera una lista
+
+    ```html
+      <ul>
+        {{form.as_ul}}
+      </ul>
+    ```
+
+  * Como una tabla
+
+    ```html
+      <table>
+          {{form.as_table}}
+      </table>
+    ```
+
+5. Para añadirle el botón de enviar:
+
+  1. Metemos el formulario dentro de un `<form>`
+  2. En el parámetro `action` será la web donde ir / acción a hacer cuando se envíe  el formulario
+  3. En el `method` el método para enviar el formulario:
+    * `POST` es el más recomendado.
+    * `GET` no se recomienda.
+  4. Dentro introducimos:
+    1. Al principio `{% csrf_token %}` por motivos de seguridad.
+    2. Al final un `<input>`:
+      * Con `type="submit"`
+      * Y un texto a mostrar `value="Enviar"`.
+
+6. Validar si el formulario es correcto:
+  1. En la misma vista del `views.py` miramos si accedemos con POST con `request.method == 'POST'`
+  2. Recupero el formulario con `mi_formulario = MiClaseForm(data=request.POST)`
+  3. Compruebo si es valido con `mi_forumulario.is_valid()`
+  4. Formateo los valores por defecto si alguno está vacío
+  5. Hago una redirección con la función `django.shortcuts.redirect`
+    * Se recomiendo usar la función `django.urls.reverse` para la redirección
+
+Ejemplo de la app `contact`:
+
+* `forms.py`
+
+  ```python
+  from django import forms
+
+
+  class ContactForm(forms.Form):
+      name = forms.CharField(label='Nombre', required=True)
+      email = forms.EmailField(label='Email', required=True)
+      content = forms.CharField(label='Contenido', required=True,
+                                widget=forms.Textarea)
+
+  ```
+
+* `views.py`
+
+  ```python
+  from django.shortcuts import render, redirect
+  from django.urls import reverse
+  from .forms import ContactForm
+
+
+  # Create your views here.
+  def contact(request):
+      if request.method == 'POST':
+          contact_form = ContactForm(data=request.POST)
+          if contact_form.is_valid():
+              name = request.POST.get('name', '')
+              email = request.POST.get('email', '')
+              content = request.POST.get('content', '')
+              return redirect(reverse('contact') + '?OK')
+      template = 'contact/contact.html'
+      context = {
+          'form': ContactForm(),
+      }
+      return render(request, template, context)
+
+  ```
+
+* `contact.html`
+
+  ```html
+  <!-- Formulario de contacto -->
+  {% if 'OK' in request.GET %}
+      <p><strong>Su mensaje se ha reenviado correctamente</strong></p>
+  {% endif %}
+  <form action="" method="POST">
+      {% csrf_token %}
+      <table>
+          {{form.as_table}}
+      </table>
+      <input type="submit" value="Enviar">
+  </form>
+  ```
+
+### Maquetar formulario
+
+Para poder dar un aspecto visual propio a un formulario es muy sencillo:
+
+1. Tenemos que volver a tener en nuestro `form`:
+  1. Sus parámetros `action` + `method`
+  2. El `{% csrf_token %}` al principio
+  3. El `<input type='submit' value='Enviar'>` al final  
+2. En cada campo:
+  1. Poner el campo del formulario
+  2. Añadirle despues al final el `{{form.<campo>.errors}}`
+3. Modificar los estilos de cada campo en el `forms.py`:
+  * Dentro de cada campo modificamos el parámetro `widget`.
+    * A este se le pasa un tipo de campo
+      * Dentro de este tipo, generamos los elementos CSS dentro del diccionario `attrs`.
+  * Podemos ajustar también el tamaño con `min_length` o `max_length`.
+
+Ejemplo
+
+* `contact.html` app contact
+
+  ```html
+  <!-- Formulario de contacto -->
+  {% if 'OK' in request.GET %}
+      <p><strong>Su mensaje se ha reenviado correctamente</strong></p>
+  {% endif %}
+  <form action="" method="POST">
+      {% csrf_token %}
+      <div class="form-group">
+          <label>Nombre *</label>
+          <div class="input-group">
+              {{form.name}}
+          </div>
+          {{form.name.errors}}
+      </div>
+      <div class="form-group">
+          <label>Email *</label>
+          <div class="input-group">
+              {{form.email}}
+          </div>
+          {{form.email.errors}}
+      </div>
+      <div class="form-group">
+          <label>Mensaje *</label>
+          <div class="input-group">
+              {{form.content}}
+          </div>
+          {{form.content.errors}}
+      </div>
+      <div class="text-center">
+          <input type="submit" class="btn btn-primary btn-block py-2" value="Enviar">
+      </div>
+  </form>
+  ```
+
+* `forms.py` app contact
+
+  ```python
+  from django import forms
+
+
+  class ContactForm(forms.Form):
+      name = forms.CharField(label='Nombre', required=True,
+                             widget=forms.TextInput(
+                                 attrs={
+                                     'class': 'form-control',
+                                     'placeholder': 'Escribe tu nombre'
+                                 }
+                             ), min_length=3, max_length=100)
+      email = forms.EmailField(label='Email', required=True,
+                               widget=forms.EmailInput(
+                                   attrs={
+                                       'class': 'form-control',
+                                       'placeholder': 'Escribe tu email'
+                                   }
+                             ), min_length=3, max_length=100)
+      content = forms.CharField(label='Contenido', required=True,
+                                widget=forms.Textarea(
+                                    attrs={
+                                        'class': 'form-control',
+                                        'rows': 3,
+                                        'placeholder': 'Escribe tu mensaje'
+                                    }
+                                ), min_length=10, max_length=1000)
+
+  ```
+
+## Enviar emails
+
+Para poder enviar emails hay configurar el correo, y existen muchas opciones. 
+
+En este ejemplo para pruebas uso [mailtrap.io](mailtrap.io). Dentro de la `demo_inbox` podemos buscar la configuración para Django. La copiamos y la pegamos al final del `settings.py`
+
+```python
+# Email config
+EMAIL_HOST = 'smtp.mailtrap.io'
+EMAIL_HOST_USER = '9e9652ad27c050'
+EMAIL_HOST_PASSWORD = 'a4e2f4e19b02dc'
+EMAIL_PORT = '2525'
+```
+
+Para enviar el correo, el `views.py` de la app correspondiente:
+
+1. Importamos la `django.core.mail.EmailMessage`
+2. Dentro de esta tenemos que poner:
+  1. Asunto
+  2. Cuerpo
+  3. Email de origen
+  4. Email de destino
+  5. `reply_to=[<objeto-EmailMessage>]`
+
+Ejemplo con `views.py` de la app Contact anterior
+
+```python
+from django.shortcuts import render, redirect
+from django.urls import reverse
+from django.core.mail import EmailMessage
+
+from .forms import ContactForm
+
+
+# Create your views here.
+def contact(request):
+    if request.method == 'POST':
+        contact_form = ContactForm(data=request.POST)
+        if contact_form.is_valid():
+            name = request.POST.get('name', '')
+            email = request.POST.get('email', '')
+            content = request.POST.get('content', '')
+            mail = EmailMessage(
+                'MiAppDjango: Hola',
+                f'De {name} <{email}>\n\nEscribio:\n\n{content}',
+                'noreply@inbox.mailtrap.io',
+                ['tuemail@email.com'],
+                reply_to=[email]
+            )
+            try:
+                mail.send()
+            except:
+                return redirect(reverse('contact') + '?FAIL')
+            else:
+              return redirect(reverse('contact') + '?OK')
+                
+    template = 'contact/contact.html'
+    context = {
+        'form': ContactForm(),
+    }
+    return render(request, template, context)
+
+```
+
+## Grupos, Usuarios y permisos
+
+Todo se hace desde el Admin y es muy intuitivo.
+
+Lo lógico es crear primero un grupo con unos permisos concretos (app que puede ver, editar, borrar).
+
+Luego se crea un usuario con su nombre y contraseña. Si queremos que pueda acceder al admin debemos añadirlo como `staff`.
+
+Por último para ver si todo funciona, accedemos al admin con el nuevo usuario.
+
+Si hay campos que queremos que aparezcan como solo lectura para cierto grupo, podemos editar el `admin.py` de la app con:
+
+1. Creamos el método `def get_readonly_fields(self, request, obj=None)`
+2. Dentro filtramos si el usuario pertenece a un grupo o no
+  * Si pertenece a un grupo devolvemos unos readonly
+  * Si no pertenece devolvemos otros
+
+Ejemplo:
+
+* Para una app `social` hemos creado un grupo llamado `Personal`.
+* No queremos que pueda editar los campos `key` y `name` que usaremos para las RRSS.
+* Su `admin.py` queda como
+
+  ```python
+  from django.contrib import admin
+  from .models import Link
+
+
+  # Register your models here.
+  class LinkAdmin(admin.ModelAdmin):
+      readonly_fields = ('created', 'updated')
+
+      def get_readonly_fields(self, request, obj=None):
+          if request.user.groups.filter(name='Personal').exists():
+              return ('created', 'updated', 'key', 'name')
+          else:
+              return ('created', 'updated')
+
+
+  admin.site.register(Link, LinkAdmin)
+
+  ```
+
+* Hacemos las migraciones.
