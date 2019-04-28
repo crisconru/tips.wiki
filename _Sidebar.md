@@ -25,3 +25,5 @@
     * Terminal
       * [ZSH](https://github.com/crisconru/tips/wiki/ZSH)
 * Hardware:
+  * [MicroPython](https://github.com/crisconru/tips/wiki/MicroPython)
+  * [Platformio](https://github.com/crisconru/tips/wiki/Platformio)
