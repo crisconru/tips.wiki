@@ -2,21 +2,40 @@
 
 ## Instalación y configuración
 
-### Instalar Servidor
+### Servidor
+
+Instalación
 
 ```bash
 sudo apt install openssh-server
 ```
 
-### Instalar Cliente
+Esto genera 4 pares de ficheros de clave pública-privada en el servidor con 4 algoritmos de cifrado:
+
+| Algoritmo | Fichero Clave Privada | Fichero Clave Pública |
+|:-:|:-:|:-:|
+| DSA | ssh_host_dsa_key | ssh_host_dsa_key.pub |
+| ECDSA | ssh_host_ecdsa_key | ssh_host_ecdsa_key.pub |
+| ED25519 | ssh_host_ed25519_key | ssh_host_ed25519_key.pub |
+| RSA | ssh_host_rsa_key | ssh_host_rsa_key.pub |
+
+Configuración en `/etc/ssh/sshd_config`.
+
+Una buena práctica es configurar que el acceso por **root** solo se haga a través de clave pública con
+
+```bash
+PermitRootLogin without-password
+```
+
+### Cliente
+
+Instalación
 
 ```bash
 sudo apt install openssh-client
 ```
 
-### Configuración
-
-El fichero de configuración se suele encontrar en `/etc/ssh/sshd_config`  
+Configuración en `/etc/ssh/ssh_config`  
 
 ## Acceso con usuario-contraseña
 
@@ -45,9 +64,9 @@ ssh <user>@<ip> '<script>'
 
 ## Acceso con par clave público-privada sin passphrase
 
-Lo lógico en SSH es usar el par claves público-privada para acceder por SSH
+Lo lógico en SSH es usar el par claves público-privada para acceder por SSH, y no tener que estar poniendo usuario-contraseña cada vez que queremos acceder (a parte de que es menos inseguro).
 
-1. Crear par de clave privada-pública
+1. Crear par de clave privada-pública (en el equipo local):
 
     * Para crear el par de claves usamos el comando
   
@@ -64,7 +83,7 @@ Lo lógico en SSH es usar el par claves público-privada para acceder por SSH
       * **id_rsa** clave privada.
       * **id_rsa.pub** clave pública.
 
-2. Copiar clave pública
+2. Copiar clave pública (en el equipo remoto):
   
     * Para poder acceder con este método, hay que "publicar" la clave pública en el equipo remoto.
     * Esto consiste en meter la clave pública en el fichero **~/.ssh/authorized_keys** del equipo remoto.
@@ -81,85 +100,288 @@ Lo lógico en SSH es usar el par claves público-privada para acceder por SSH
       ```
 
 Ahora para acceder no nos pedirá contraseña.  
-Las ventajas de esto es:
+Ventajas:
 
 * Es más seguro
-* Si se cambia el password del usuario, nosotros no necesitaremos saberlo.
+* Si se cambia el password del usuario, nosotros no necesitaremos saberlo (no nos afecta).
 
 ## Acceso con par público-privada con passphrase
 
-4. Acceder con PASSPHRASE
-    * Si añadimos una passphrase a nuestro par de claves, al acceder por ssh nos la pedirá, en lugar del usuario y la contraseña.
-    * Ventaja:
-      * Si alguien nos roba la clave privada, no podrá usarla si no sabe la passphrase.
-      * Aunque para nosotros a efectos prácticos es parecido a acceder con usuario y clave. Para que sea más cómodo esto, usamos el programa **ssh-agent**, y así solo tendremos que poner el passphrase la primera vez y ya está.
-5. Usar el ssh-agent
-    1. Comprobamos que esté ejecutando ssh-agent
+El passphrase es un second factor authentication. Si añadimos una passphrase a nuestro par de claves, al acceder por ssh nos la pedirá, como cuando accedemos por usuario y la contraseña.
 
-        ```bash
-        ps aux | grep ssh-agent
-        ```
+Ventajas:
 
-        * Si no se está ejecutando lo activamos con
+* Es más seguro.
+* Si alguien nos roba la clave privada, no podrá usarla si no sabe la passphrase.
 
-        ```bash
-        ssh-agent /bin/bash
-        ```
+Para que sea más cómodo esto, usamos el programa **ssh-agent**, y así solo tendremos que poner el passphrase la primera vez y ya está.
 
-    2. Una vez se está ejecutando, se añade la clave privada
+### ssh-agent
 
-        ```bash
-        ssh-add <ruta fichero calve privada>
-        ```
+El programa / servicio `ssh-agent` nos permite no tener que estar introduciendo la passphrase cada vez que nos conectemos. Lo ponemos una vez y listo. Los pasos para que todo esto funcionen son:
 
-        * Por ejemplo
+1. Comprobamos que esté ejecutando ssh-agent
 
-        ```bash
-        ssh-add ~/.ssh/id_rsa
-        ```
+    ```bash
+    ps aux | grep ssh-agent
+    ```
 
-    3. Utilidades de **ssh-agent**:
-          1. Ver las claves cargadas
+    * Si no se está ejecutando lo activamos con
 
-              ```bash
-              ssh-add -L
-              ```
+      ```bash
+      ssh-agent /bin/bash
+      ```
 
-          2. Ver sus huellas
+2. Una vez se está ejecutando, se añade la clave privada
 
-              ```bash
-              ssh-add -l
-              ```
+    ```bash
+    ssh-add <ruta fichero clave privada>
+    ```
 
-          3. Para eliminar una clave
+    * Por ejemplo
 
-              ```bash
-              ssh-add -d <fichero-clave-privada>
-              ```
+      ```bash
+      ssh-add ~/.ssh/id_rsa
+      ```
 
-          4. Eliminar todas las claves
+3. Utilidades de **ssh-agent**:
+    * Ver las claves cargadas
 
-              ```bash
-              ssh-add -D
-              ```
+      ```bash
+      ssh-add -L
+      ```
 
-6. Crear clave pública (si no existe) desde la clave privada
+    * Ver sus huellas
+
+      ```bash
+      ssh-add -l
+      ```
+
+    * Para eliminar una clave
+
+      ```bash
+      ssh-add -d <fichero-clave-privada>
+      ```
+
+    * Eliminar todas las claves
+
+      ```bash
+      ssh-add -D
+      ```
+
+4. Crear clave pública (si no existe) desde la clave privada
 
     * Supongamos que por lo que sea solo tenemos una clave privada y queremos generar la pública
   
-        ```bash
-        ssh-keygen -y -f <fichero clave privada> >> <fichero clave pública>
-        ```
+      ```bash
+      ssh-keygen -y -f <fichero clave privada> >> <fichero clave pública>
+      ```
 
         * Por ejemplo
 
-        ```bash
-        ssh-keygen -y -f id_rsa >> id_rsa.pub
-        ```
+          ```bash
+          ssh-keygen -y -f id_rsa >> id_rsa.pub
+          ```
 
     * El proceso inverso, sacar la privada de la pública, no es posible.
 
-## ACCESO A GITHUB CON PAR CLAVES PÚBLICO-PRIVADA
+## authorized_keys -> Gestionar accesos a mi equipo
+
+El servidor SSH guarda las claves públicas autorizadas para que puedan en el fichero `~/.ssh/authorized_keys`. Si quisiera que una clave pública no se pudiera usar para acceder en mi servidor, la borro de ese fichero.
+
+El formato que tiene cada línea es
+
+```bash
+<tipo-clave> <clave-pública-cliente> <comentario>
+```
+
+El `<tipo-clave>` me dice el algoritmo con el que se ha creado.  
+La `<clave-publica-cliente>` es la clave del cliente que se va a conectar a mi equipo.  
+El `<comentario>` suele ser el `<usuario>@<equipo>`.
+
+## known_hosts -> Gestionar equipos a los que accedo
+
+El cliente tiene un control de todos los servidores SSH a los que se conecta. Esto lo hace guardando las claves públicas de los servidores en el fichero `~/.ssh/known_hosts`.
+
+Tiene 3 campos
+
+```bash
+<hash-ip-equipo-remoto> <tipo-clave> <clave-publica-servidor>
+```
+
+### Problemas con acceso a la misma ip pero distintos hosts
+
+Supongamos que yo tenía un pc al que accedía con la ip `192.168.1.120`. Por lo que sea, he formateado y trato de volver a acceder a esa máquina formateada. Lo más seguro es que me salga un mensaje de error diciendome que el **remote host** ha cambiado (del que yo tenía guardado), y puedo sufrir un ataque **man-in-the-middle**. Si estamos completamente seguros que no hay nadie en medio, y accedo directamente a mi máquina, l que debemos hacer es borrar el `known_hosts` el anterior equipo. Tranquilos, que el propio comando te lo dan en el mensaje de ayuda, solo hay que hacer copia-pega. El comando es así:
+
+```bash
+ssh-keygen [-f "<path-to-known_hosts>"] -R <ip>
+```
+
+En nuestro caso sería `ssh-keygen -f "~/.ssh/known_hosts" -R 192.168.1.120`. La parte de `-f "~/.ssh/known_hosts"` es opcional, podríamos hacer `ssh-keygen -R 192.168.1.120` y sería totalmente válido.
+
+## Forwarding
+
+Esta técnica permite reenviar "algo", desde un equipo al otro, pasando por otro.
+
+### Agent Forwarding
+
+Imaginemos que existen 3 máquinas, A, B, C, y tenemos el siguiente problema:
+
+* A <-> B = A y B se pueden comunicar por SSH.
+* B <-> C = B y C se pueden comunicar por SSH.
+* A </> C = A y C no se pueden comunicar por SSH.
+
+Agent forwarding nos permite que A <-> C a través de B, es decir A <-B-> C.
+
+Esto es posible haciendo:
+
+1. Activando en el servidor de B `/etc/ssh/sshd_config` la opción
+
+    ```bash
+    AllowAgentForwarding yes
+    ```
+
+2. Activando en el agente / cliente de B `/etc/ssh/ssh_config` la opción
+
+    ```bash
+    ForwardAgent yes
+    ```
+
+Así ahora, para hacer A <-> C, lo que haría es:
+
+1. Accedo desde A por SSH a B = A -> B.
+2. Accedo desde B por SSH a C = B -> C.
+
+Y ahora en la shell veré que estoy en C. Parece obvio, pero si estas opciones no están activadas, no se podría hacer.
+
+La idea al final de todo esto, es que si tengo muchas máquinas C's: C1, C2, C3, etc. Es recomendable que no estén expuestas al exterior. Lo mejor es tener un "bastión", es decir, una máquina B, que está autenticada con claves publico-privada + passphrase con cada Cx, y yo desde A solo tengo acceso a B.
+
+### X11 Forwarding
+
+Si accedo por SSH de una máquina A a otra B, A -> B, y ejecuto una aplicación gráfica (X11), no la veo en mi equipo A, solo se ve en el equipo B. La forma de poder ver en A una app X11 ejecutada en B es con la técnica X11 forwarding. Para poder aplicar esta técnica tengo que:
+
+* Habilitar en el servidor de B `/etc/ssh/sshd_config` las opciones
+
+    ```bash
+    X11Forwarding yes
+    X11DisplayOffset 10
+    ```
+
+Si lo que quiero es ejecutar una aplicación gráfica de C en mi máquina A, debo de:
+
+* Habilitar en el cliente/agente de B `/etc/ssh/ssh_config` la opción
+
+    ```bash
+    FordwardX11 yes
+    ```
+
+Al ejecutar una app X11 remota, aunque la vea en mi equipo local, los recursos que consume son de la máquina remota.
+
+## Transferir ficheros por SSH
+
+SSH no solo permite iniciar sesiones o ejecutar comandos en remoto. También permite la transferencia de ficheros a través de dos protocolos, SCP y SFTP.
+
+### SCP
+
+SCP es un protocolo que se puede usar con SSH para poder compartir ficheros. Su sintaxis es similar a la `cp`, pero "generalizada"
+
+```bash
+scp [[<usuario-origen>@]<host-origen>:]<fichero-origen> [[<usuario-destino>@]<host-destino>:]<fichero-destino>
+scp -r [[<usuario-origen>@]<host-origen>:]<directorio-origen> [[<usuario-destino>@]<host-destino>:]<directorio-destino>
+```
+
+Visto así es muy lioso, vamos a verlo con ejemplos.
+
+|Máquina|Usuario|Host|
+|:-:|:-:|:-:|
+|A|usera|192.168.1.120|
+|B|userb|192.168.1.121|
+|C|userc|192.168.1.122|
+
+En todos los ejemplos voy a suponer que estoy en la máquina A:
+
+* Pasar fichero `mifichero.txt` en el `$HOME` origen, a la carpeta `micarpeta` del `$HOME` destino
+  * A -> B (de local a remoto)
+
+      ```bash
+      scp $HOME/mifichero.txt userb@192.168.1.121:$HOME/micarpeta/
+      ```
+
+  * B -> A (de remoto a local)
+
+      ```bash
+      scp userb@192.168.121:$HOME/fichero.txt $HOME/micarpeta/
+      ```
+
+  * B -> C (de remoto a remoto)
+
+    ```bash
+    scp userb@192.168.1.121:$HOME/fichero.txt userc@192.168.1.122:$HOME/micarpeta/
+    ```
+
+* Pasar la carpeta `micarpeta` del `$HOME` origen al `$HOME` destino
+  * A -> B (de local a remoto)
+
+    ```bash
+    scp -r $HOME/micarpeta userb@192.168.1.121:$HOME/
+    ```
+
+  * B -> A (de remoto a local)
+
+    ```bash
+    scp -r userb@192.168.1.121:$HOME/micarpeta $HOME/
+    ```
+
+  * B -> C (de remoto a remoto)
+
+    ```bash
+    scp -r userb@192.168.1.121:$HOME/micarpeta userc@192.168.1.122:$HOME/
+    ```
+
+### SFTP
+
+SFTP es SSH FTP, es decir, una comunicación FTP sobre SSH. No confundir con FTPS, que es una variación de FTP securizada. Para usarla hacemos
+
+```bash
+sftp <usuario>@<host>
+```
+
+Se nos abrirá una shell que podemos usar como si fuera una shell FTP. También podemos abrir una conexión SFTP desde cualquier programa FTP cliente como Filezilla
+
+## Túneles SSH
+
+Esto se conoce como Port Fordwarding o TCP Fordwarding. Supongamos que tenemos:
+
+* Una máquina B con acceso a Internet completamente.
+* Una máquina C con acceso a Internet capado (no puede acceder a ciertos servicios / web).
+* Existe una conexión SSH B <-> C.
+
+Con este escenario, tenemos 3 tipos de túneles:
+
+* Local Fordwarding: Desde C ejecuto un servicio por B.
+* Remote Fordwarding: Desde B ejecuto un servicio en C.
+* Dynamic Fordwarding
+
+### Local Fordwarding
+
+Desde C ejecuto un servicio por B:
+
+1. Desde C abro un puerto c.
+2. A través de ese puerto c, se genera un tunel remoto (conexión SSH) a un puerto b de la máquina B.
+3. Por ese tunel c-b se ejecuta un servicio en B que está prohibido en C.
+
+El comando, con sus variantes, sería
+
+```bash
+ssh -L [<bind_address>:]<port>:<host>:<host-port> -N <user>@<host>
+ssh -L [<bind_address>:]<port>:<remote_socket>
+ssh -L <local_socket>:<host>:<host-port> -N <user>@<host>
+ssh -L <local_socket>:<remote_socket>
+```
+
+
+
+## Conexión a Github con par clave público-privada
 
 1. Generar par de claves con passphrase mediante
 
@@ -184,5 +406,3 @@ Las ventajas de esto es:
       1. Ir a **Settings** -> **SSH and GPG Keys** -> **New SSH** or **Add SSH Key**
       2. Poner un título para que se entienda de que equipo es la clave y pegar la clave en el campo **Key**
       3. Por último, darle al botón **Add SSH key**, confirmar y listo.
-
-## Túneles SSH
