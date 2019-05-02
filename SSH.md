@@ -384,16 +384,25 @@ Supongamos que A con acceso libre a Internet, y C con acceso restringido Interne
 * Desde C, traer hosta:porta a hostc:portc, por B
 
     ```bash
-    ssh -f -N -L portc:hosta:porta userb@hostb
+    ssh -f -NL portc:hosta:porta userb@hostb
     ```
 
 Ahora supongamos que C tiene un servicio NGINX en su puerto 80, y lo queremos poder consumir:
 
 * Desde A, traer el puerto 80 de C al puerto 1080 de A, por B
 
-```bash
-ssh -f -N -L 1080:192.168.1.122:80 userb@192.168.1.121
-```
+    ```bash
+    ssh -f -NL 1080:hostc:80 userb@hostb
+    ```
+
+* También podríamos hacer:
+  1. Desde B, traer el pierto de C al puerto 1080 de B
+
+      ```bash
+      ssh -f -NL
+      ```
+
+  2. Desde A, consumir ese NGINX accediendo en el navegador a `hostb:1080`
 
 ### Remote Forwarding
 
