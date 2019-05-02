@@ -352,34 +352,70 @@ Se nos abrirá una shell que podemos usar como si fuera una shell FTP. También 
 
 Esto se conoce como Port Fordwarding o TCP Fordwarding. Supongamos que tenemos:
 
-* Una máquina B con acceso a Internet completamente.
-* Una máquina C con acceso a Internet capado (no puede acceder a ciertos servicios / web).
-* Existe una conexión SSH B <-> C.
+|Maquina|Usuario|Host|Puerto|SSH|
+|:-:|:-:|:-:|:-:|:-:|
+|A|usera|hosta|porta|A<->B|
+|B|userb|hostb|portb|B<->A, B<->C|
+|C|userc|hostc|portc|C<->B|
 
 Con este escenario, tenemos 3 tipos de túneles:
 
-* Local Fordwarding: Desde C ejecuto un servicio por B.
-* Remote Fordwarding: Desde B ejecuto un servicio en C.
-* Dynamic Fordwarding
+* Local Fordwarding (-L): Traer un puerto (servicio) remoto (de A ó C) a uno local (de C ó A) por B.
+* Remote Fordwarding (-R): Enviar un puerto (servicio) local (de A ó C) a uno remoto (de C ó A) por B.
+* Dynamic Fordwarding (-D): ni idea
+
+Básicamente consiste en traer / enviar un puerto local / remoto desde una máquina a otra, pasando por una máquina intermedia.
 
 ### Local Fordwarding
 
-Desde C ejecuto un servicio por B:
+Local Fordwarding consiste en traer un puerto remoto (de otra máquina) a un puerto de mi máquina local. Es decir, es como si desde mi puerto local estuviera en el puerto remoto de la otra máquina.
 
-1. Desde C abro un puerto c.
-2. A través de ese puerto c, se genera un tunel remoto (conexión SSH) a un puerto b de la máquina B.
-3. Por ese tunel c-b se ejecuta un servicio en B que está prohibido en C.
-
-El comando, con sus variantes, sería
+Comando y variantes:
 
 ```bash
-ssh -L [<bind_address>:]<port>:<host>:<host-port> -N <user>@<host>
-ssh -L [<bind_address>:]<port>:<remote_socket>
-ssh -L <local_socket>:<host>:<host-port> -N <user>@<host>
-ssh -L <local_socket>:<remote_socket>
+ssh -f -N -L [<bind-address>:]<port>:<host>:<host-port> [<user>@<host>]
+ssh -f -N -L [<bind-address>:]<port>:<remote-socket> [<user>@<host>]
+ssh -f -N -L <local-socket>:<host>:<host-port> [<user>@<host>]
+ssh -f -N -L <local-socket>:<remote-socket> [<user>@<host>]
 ```
 
+Supongamos que A con acceso libre a Internet, y C con acceso restringido Internet (no puede acceder a ciertos servicios / web). Así que nos interesaría:
 
+* Desde C, traer hosta:porta a hostc:portc, por B
+
+    ```bash
+    ssh -f -N -L portc:hosta:porta userb@hostb
+    ```
+
+Ahora supongamos que C tiene un servicio NGINX en su puerto 80, y lo queremos poder consumir:
+
+* Desde A, traer el puerto 80 de C al puerto 1080 de A, por B
+
+```bash
+ssh -f -N -L 1080:192.168.1.122:80 userb@192.168.1.121
+```
+
+### Remote Forwarding
+
+Remote Fordwarding consiste en enviar un puerto local (de mi máquina) a un puerto de una máquina remota. Es decir, es como si desde un puerto de una máquina remota estuviera en el puerto de mi máquina local.
+
+Comando y sus variantes:
+
+```bash
+ssh -f -N -R [<bind-address>:]<port>:<host>:<host-port> [<user>@<host>]
+ssh -f -N -R [<bind-address>:]<port>:<local-socket> [<user>@<host>]
+ssh -f -N -R <remote-socket>:<host>:<host-port> [<user>@<host>]
+ssh -f -N -R <remote-socket>:<local-socket> [<user>@<host>]
+ssh -f -N -R [<bind-address>:]<port> [<user>@<host>]
+```
+
+Supongamos que 
+
+### Dynamic Fordwarding
+
+```bash
+ssh -f -N -D [<bind-address>:]<port>
+```
 
 ## Conexión a Github con par clave público-privada
 
